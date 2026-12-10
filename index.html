@@ -210,7 +210,7 @@ button,input,select,textarea{font-family:inherit;font-weight:inherit}
         <div class="btns"><button type="button" id="backup">احفظ نسخة احتياطية (ملف)</button><button type="button" id="restorebtn">رجّع من ملف</button></div>
         <input type="file" id="restorefile" accept=".json,application/json,text/plain" hidden>
         <p class="ok" id="bkok"></p>
-        <p class="hint" style="text-align:center;margin-top:8px">حسبة · الإصدار 1.5 · <bdi dir="ltr">by NaSSaR</bdi></p>
+        <p class="hint" style="text-align:center;margin-top:8px">حسبة · الإصدار 1.6 · <bdi dir="ltr">by NaSSaR</bdi></p>
       </div>
     </details>
 </main>
@@ -473,9 +473,9 @@ function render(){
   $('#wipe').textContent=wipeArm?'اضغط مرة ثانية للتأكيد':'امسح مصاريف هذا الشهر';
 }
 
-function toast(msg,fn,warn,ms){
+function toast(msg,fn,warn){
   undo=fn;$('#undo').hidden=!fn;$('#tmsg').textContent=msg;$('#toast').hidden=false;$('#toast').classList.toggle('bad',!!warn);
-  clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').hidden=true;undo=null},ms||(warn?10000:6000));
+  clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').hidden=true;undo=null},fn?2000:warn?10000:6000);
 }
 
 $('#date').value=defDate();
@@ -660,7 +660,7 @@ accs.addEventListener('touchmove',e=>{if(!dg)return;const t=e.touches[0];
 const drop=e=>{if(!dg)return;clearTimeout(dg.tm);
   if(dg.on){if(e.cancelable)e.preventDefault();swipedAt=Date.now();dg.c.remove();
     const m=M(),old=m.accounts.slice(),ids=[...accs.children].map(c=>c.dataset.id);
-    if(e.type==='touchend'&&ids.some((id,i)=>id!==old[i].id)){m.accounts=ids.map(id=>old.find(a=>a.id===id));save();toast('انحفظ ترتيب الحسابات',()=>{m.accounts=old;save()},0,2000)}
+    if(e.type==='touchend'&&ids.some((id,i)=>id!==old[i].id)){m.accounts=ids.map(id=>old.find(a=>a.id===id));save();toast('انحفظ ترتيب الحسابات',()=>{m.accounts=old;save()})}
     else render()}
   dg=null};
 accs.addEventListener('touchend',drop);accs.addEventListener('touchcancel',drop);
