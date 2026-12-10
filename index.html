@@ -211,7 +211,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:90px;border:
         <div class="btns"><button type="button" id="backup">احفظ نسخة احتياطية (ملف)</button><button type="button" id="restorebtn">رجّع من ملف</button></div>
         <input type="file" id="restorefile" accept=".json,application/json,text/plain" hidden>
         <p class="ok" id="bkok"></p>
-        <p class="hint" style="text-align:center;margin-top:8px">حسبة · الإصدار 1</p>
+        <p class="hint" style="text-align:center;margin-top:8px">حسبة · الإصدار 1.1</p>
       </div>
     </details>
 </main>
@@ -272,6 +272,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:90px;border:
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button type="button" id="undo">تراجع</button></div>
 <div class="lock" id="lock" hidden><h2>حسبة</h2><p>اكتب الرمز</p><input id="pin" type="password" inputmode="numeric" autocomplete="off"><p id="pinerr"></p></div></template><div id="app"></div><script>
 window.onerror=function(m,u,l){
+  if(!l||/^Script error\.?$/.test(String(m))||(u&&String(u).indexOf(location.origin)!==0))return;
   window.__err=m+' @'+l;
   if(window.__booted){
     var d=document.getElementById('fatal');
