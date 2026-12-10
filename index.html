@@ -1,10 +1,5 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>حسبة</title><meta name="description" content="حسبة: مصاريفك الشخصية، محفوظة في جوالك بس."><meta name="theme-color" content="#008f55"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="حسبة"><link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/favicon-32.png"><style>@font-face{font-family:"Hesba";font-style:normal;font-display:swap;font-weight:200 1000;src:url(fonts/cairo-arabic.woff2) format("woff2-variations"),url(fonts/cairo-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:"Hesba";font-style:normal;font-display:swap;font-weight:200 1000;src:url(fonts/cairo-latin.woff2) format("woff2-variations"),url(fonts/cairo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
-/* VOICE: هادئ وعملي، أداة فلوس يومية
-   IDEA: دفتر مصروف بأظرف: كل حساب ظرف ينقص منه
-   PICTURE: الرقم المتبقي كبير على شريط أخضر، وتحته أربعة أظرف بمقاييس
-   COLOUR and TYPE: أبيض، حبر داكن، أخضر إشارة، مرجاني للتجاوز؛ IBM Plex Sans Arabic
-   LAYOUT: عمود واحد على الجوال؛ عمودان فوق 900px */
 :root{color-scheme:light dark;--bg:#fff;--ink:#0b0b10;--mute:#5b6470;--mist:#eafaf2;--line:#dbe7e0;--g:#008f55;--g2:#00a862;--bad:#e5484d}
 @media(prefers-color-scheme:dark){:root{--bg:#07130d;--ink:#e8f2ed;--mute:#9fb3a9;--mist:#0f241a;--line:#1d3a2c;--g2:#1fc77f}}
 html{background:var(--bg)}
@@ -33,8 +28,6 @@ h2{font-size:20px;margin:0 0 12px}
 .figs{display:grid;gap:6px;text-align:end}
 .figs div{display:grid}.figs b{font-size:20px;white-space:nowrap}.figs span{font-size:14px;opacity:.9}
 .sample{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;background:var(--mist);padding:10px 14px;border-radius:12px;margin-bottom:18px}
-.grid{display:grid;gap:28px}
-@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.accwrap{grid-column:1/-1}}
 .accs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
 .acc{text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:16px;display:grid;gap:6px}
 .acc[aria-pressed=true]{border-color:var(--g2);box-shadow:0 0 0 2px var(--g2) inset}
@@ -62,11 +55,6 @@ fieldset input:focus-visible+span{outline:3px solid var(--g2);outline-offset:2px
 .err{color:var(--bad);margin:0;font-size:14px}.err:empty{display:none}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .lh h2{margin:0}
-.tog{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--mist);text-align:start}
-.tog .tt{font-size:20px;font-weight:800}
-.tog em{font-style:normal;font-size:15px;font-weight:700;color:var(--mute)}
-.tog .chev{flex:none;transition:transform .25s}
-.tog[aria-expanded=true] .chev{transform:rotate(180deg)}
 #listbox[hidden]{display:none}
 .cats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cats[hidden]{display:none}
 .cats .cl{font-size:14px;color:var(--mute);width:100%}
@@ -89,7 +77,6 @@ li.g .gh{color:inherit}
 li.sub.cvr .t{color:#c62828}@media(prefers-color-scheme:dark){li.sub.cvr .t{color:#ff8a80}}
 li.sub{padding-inline-start:14px;background:var(--mist);border-bottom-color:var(--bg)}
 .catsed{grid-column:1/-1;margin-top:-4px}.catsed summary{font-size:14px;color:var(--g2);min-height:36px;font-weight:700}
-@media(prefers-reduced-motion:reduce){.tog .chev{transition:none}}
 .chip{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .tabs button{flex:none;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px;white-space:nowrap}
@@ -138,8 +125,6 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .tabbar button[aria-current=page]{color:var(--g2);font-weight:800}
 .fab{position:fixed;inset-inline-end:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;width:60px;height:60px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:34px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 4px}
-.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.dots i.d-ok{background:#1fc77f}.dots i.d-full{background:#e6b450}.dots i.d-over{background:#e5484d}
 .logh{font-size:22px;margin:0 0 4px}.logh em{font-style:normal;font-size:15px;font-weight:700;color:var(--mute)}
 .pastbar{width:100%;order:3;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:#fdf1c7;color:#5c4400;border-radius:14px;padding:10px 14px;font-size:15px;font-weight:700}
 .pastbar[hidden]{display:none}
@@ -173,7 +158,6 @@ button,input,select,textarea{font-family:inherit;font-weight:inherit}
   <div class="bar" role="presentation"><i id="barfill"></i></div>
 </section>
 <main class="band">
-  <div id="sample"></div>
     <section class="accwrap">
       <div class="lh"><h2>الحسابات</h2><div class="btns"><button class="chip" id="opentr" type="button">⇄ تحويل</button><button class="chip" id="editacc" type="button">✎ عدّل الحسابات</button></div></div>
       <div class="accs" id="accs" style="margin-top:12px"></div>
@@ -277,7 +261,6 @@ button,input,select,textarea{font-family:inherit;font-weight:inherit}
 <div class="lock" id="lock" hidden><h2>حسبة</h2><p>اكتب الرمز</p><input id="pin" type="password" inputmode="numeric" autocomplete="off"><p id="pinerr"></p></div></template><div id="app"></div><script>
 window.onerror=function(m,u,l){
   if(!l||/^Script error\.?$/.test(String(m))||(u&&String(u).indexOf(location.origin)!==0))return;
-  window.__err=m+' @'+l;
   if(window.__booted){
     var d=document.getElementById('fatal');
     if(!d){d=document.createElement('div');d.id='fatal';d.setAttribute('role','alert');
@@ -291,7 +274,7 @@ window.onerror=function(m,u,l){
   p.textContent='صار خطأ، صوّر هذي الشاشة وارسلها:\n'+m+'\nسطر '+l;
   document.body.innerHTML='';document.body.appendChild(p);
 };
-</script><script type="application/json" id="state">{"rev":1,"sample":false,"currency":"د.ك","cur":"2026-11","months":{"2026-11":{"budget":0,"accounts":[],"tx":[]}}}</script><script>window.__INIT=(function(){var K='hesba-data',B='hesba-data-bak',ok=function(s){try{var o=JSON.parse(s);return o&&typeof o==='object'&&o.months?o:null}catch(e){return null}};
+</script><script type="application/json" id="state">{"rev":1,"currency":"د.ك","cur":"2026-11","months":{"2026-11":{"budget":0,"accounts":[],"tx":[]}}}</script><script>window.__INIT=(function(){var K='hesba-data',B='hesba-data-bak',ok=function(s){try{var o=JSON.parse(s);return o&&typeof o==='object'&&o.months?o:null}catch(e){return null}};
 var a=null,b=null;try{a=localStorage.getItem(K);b=localStorage.getItem(B)}catch(e){}
 var o=a&&ok(a);if(!o&&a){try{localStorage.setItem('hesba-corrupt-'+Date.now(),a)}catch(e){}window.__loadWarn='ملف البيانات كان خربان، فرجعت من النسخة الاحتياطية الداخلية.'}
 if(!o&&b){o=ok(b);if(o){try{localStorage.setItem(K,b)}catch(e){}}}return o})();</script><script>
@@ -377,14 +360,9 @@ const mName=k=>{const[y,m]=k.split('-').map(Number);if(SD()===1)return new Date(
 const shift=(k,d)=>{let[y,m]=k.split('-').map(Number);m+=d;if(m>12){m=1;y++}if(m<1){m=12;y--}return y+'-'+pad(m)};
 
 function status(t){$('#status').textContent=t}
-const queue=[];
-window.__take=()=>{const q=queue.splice(0);return q.length?JSON.stringify(q):''};
-function send(m){if(m.t==='save'){for(let i=queue.length-1;i>=0;i--)if(queue[i].t==='save')queue.splice(i,1)}queue.push(m)}
-window.__ready=true;
 function save(){reflowAll();sync();S.rev++;render();try{const d=JSON.stringify(S);localStorage.setItem('hesba-data',d);localStorage.setItem('hesba-data-bak',d);window.__saved()}catch(e){window.__saveFailed(e&&e.message||e)}}
 window.__saved=()=>status('محفوظ ✓');
 window.__saveFailed=e=>{status('⚠︎ ما انحفظ');toast('ما قدرت أحفظ البيانات في الجوال: '+e,null,true)};
-window.__copied=()=>{$('#bkok').textContent='انسخت ✓ الصقها في الملاحظات واحفظها.'};
 
 let page='home';
 function setPage(pg){page=pg;for(const d of document.querySelectorAll('.pg'))d.hidden=d.dataset.pg!==pg;
@@ -414,7 +392,6 @@ function render(){
     $('#ovfhint').textContent=!on?'':ca?'أي زيادة تنخصم من حساب «'+ca.name+'»'+(cc?' · بند «'+cc+'»':'')+'. الاختيار ثابت لكل الشهور.':'اختار الحساب اللي تنخصم منه الزيادة.'}
   $('#allochint').textContent='ميزانية الشهر (مجموع الأرصدة): '+money(as);
 
-  $('#sample').innerHTML=S.sample?'<div class="sample"><span>الأرقام اللي تشوفها تجريبية عشان تعرف الفكرة.</span><button class="chip" type="button" id="real">امسحها وابدأ بأرقامي</button></div>':'';
 
   $('#accs').innerHTML=acc.map(a=>{
     const al=effA(m,a),sp=grossOf(a.id),r=al-sp,p=al>EPS?Math.max(0,Math.min(100,sp/al*100)):(sp>EPS?100:0),nt=netTr(a.id),cv=coveredFor(a.id),co=coverOut(a.id);
@@ -440,7 +417,7 @@ function render(){
     const d=new Date(t.date+'T00:00').toLocaleDateString('ar-KW-u-nu-latn',{day:'numeric',month:'short'});
     const nm=id=>(acc.find(a=>a.id===id)||{name:'—'}).name;
     let sp='';
-    if(t.split){const ps=t.split.parts.filter(([,v])=>v>0.0005);
+    if(t.split){
       const own=t.split.parts[0],cov=t.split.parts[1];
       sp='<div class="d sp">'+(t.from?'تغطية عجز '+esc(nm(own[0]))+' (المصروف '+esc(fmt(t.split.tot))+')':(own[1]>0.0005?esc(fmt(own[1]))+' من '+esc(nm(own[0]))+' + ':'رصيد '+esc(nm(own[0]))+' خالص، ')+esc(fmt(cov[1]))+' مغطى من '+esc(nm(cov[0])))+'</div>'}
     return '<li'+(cls?' class="'+cls+'"':'')+'><button type="button" class="rowb" data-edit="'+esc(t.id)+'" aria-label="عدّل العملية"><div class="t">'+esc(t.note||c||'بدون وصف')+(t.rec?' <span class="tag">ثابت</span>':'')+'</div><div class="d">'+esc(cls?'':ac.name+' · ')+(c&&!cls?esc(c)+' · ':'')+esc(d)+'</div>'+sp+'</button><span class="a">−'+esc(fmt(gross(t)))+'</span><button type="button" data-del="'+esc(t.id)+'" aria-label="احذف">×</button></li>';
@@ -666,7 +643,6 @@ document.addEventListener('click',e=>{
   }
   switch(el.id){
     case 'undo':if(undo){const f=undo;undo=null;$('#toast').hidden=true;f()}break;
-    case 'real':S.sample=false;for(const k in S.months)S.months[k].tx=[];save();break;
     case 'gonow':S.cur=todayKey();ensure();filter=null;$('#accedit').innerHTML='';save();$('#date').value=defDate();break;
     case 'prev':S.cur=shift(S.cur,-1);ensure();filter=null;$('#accedit').innerHTML='';save();$('#date').value=defDate();break;
     case 'next':S.cur=shift(S.cur,1);ensure();filter=null;$('#accedit').innerHTML='';save();$('#date').value=defDate();break;
@@ -722,13 +698,6 @@ $('#accedit').addEventListener('change',e=>{
   e.target.blur();save();
 });
 
-if(FIRST&&S.sample){
-  S.startDay=S.startDay||24;
-  const k=todayKey(),s0=range(k)[0],m=S.months[S.cur],n=m.tx.length;
-  const span=Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-s0)/864e5));
-  m.tx.forEach((t,i)=>{t.date=iso(new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+Math.round(i*span/Math.max(1,n-1))))});
-  S.months={[k]:m};S.cur=k;
-}
 if(!S.startDay){S.startDay=24;rebucket()}
 if(!S.catsInit){S.catsInit=1;for(const k in S.months)for(const a of S.months[k].accounts)if(!a.cats&&norm(a.name).includes(norm('مصروفي')))a.cats=DEFCATS.slice()}
 S.cur=todayKey();ensure();$('#date').value=defDate();
