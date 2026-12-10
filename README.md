@@ -10,5 +10,7 @@
 1. افتح رابط التطبيق في **Safari**.
 2. زر المشاركة ⬆️ ← **Add to Home Screen** ← **Add**.
 
+الخط: [Cairo](https://github.com/Gue3bara/Cairo) برخصة SIL Open Font License 1.1 (موجودة في `fonts/OFL-Cairo.txt`).
+
 ---
 © 2026 n9ar89 · جميع الحقوق محفوظة. ممنوع نسخ الكود أو إعادة نشره بدون إذن.
