@@ -78,7 +78,7 @@ li.g .gh{color:inherit}
 .crow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 40px;gap:6px;margin-bottom:6px}
 .crow input{min-height:42px}.crow button{height:42px;border:1px solid var(--line);background:var(--bg);border-radius:10px;color:var(--mute)}
 li.cvr .t,li.cvr .a,li.ovr .a{color:#c62828}@media(prefers-color-scheme:dark){li.cvr .t,li.cvr .a,li.ovr .a{color:#ff8a80}}
-li.day{display:flex;justify-content:space-between;align-items:baseline;padding:18px 2px 6px}li.day b{font-size:15px}li.day span{font-size:14px;color:var(--mute);font-weight:700}
+li.dg{padding:0 10px;border-radius:12px;margin:10px 0 4px;border-bottom:0;background:rgba(127,127,127,.1)}li.dg .gh{min-height:56px;padding:8px 2px}
 li.sub{padding-inline-start:14px;background:var(--mist);border-bottom-color:var(--bg)}
 .catsed{grid-column:1/-1;margin-top:-4px}.catsed summary{cursor:pointer;display:flex;align-items:center;font-size:14px;color:var(--g2);min-height:36px;font-weight:700}
 .chip{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
@@ -216,7 +216,7 @@ h1,h2,b,strong{font-weight:800}
       <div class="btns"><button type="button" id="wipe" class="danger">امسح مصاريف هذا الشهر</button></div>
       <p class="hint">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
     </div>
-    <p class="hint" style="text-align:center;margin-top:22px">حسبة · الإصدار 1.7 · <bdi dir="ltr">by NaSSaR</bdi></p>
+    <p class="hint" style="text-align:center;margin-top:22px">حسبة · الإصدار 1.8 · <bdi dir="ltr">by NaSSaR</bdi></p>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -361,7 +361,7 @@ function catOf(a,note){
 }
 const txCat=(t,a)=>a&&a.cats&&a.cats.length?(t.cat&&a.cats.includes(t.cat)?t.cat:catOf(a,t.note)):null;
 const cloneAcc=a=>({...a,...(a.cats?{cats:a.cats.slice()}:{}),...(a.catAmt?{catAmt:{...a.catAmt}}:{})});
-let formCat=null,formAcc=null;const openCatEd=new Set();const openCats=new Set();
+let formCat=null,formAcc=null;const openCatEd=new Set();const openCats=new Set(),dayOpen={};
 const CHEV='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderCats(){
   const id=(document.querySelector('#pick input:checked')||{}).value,a=M().accounts.find(x=>x.id===id),box=$('#catpick');
@@ -460,9 +460,11 @@ function render(){
     }).sort((a,b)=>a.r-b.r||a.ci-b.ci).map(x=>x.h).join('');
   }else{
   const mixed=[...rows.map(t=>({x:t,h:rowHTML(t)})),...trRows.map(t=>({x:t,h:trHTML(t)}))].sort((a,b)=>byNew(a.x,b.x));
-  const tot={},td=new Date(),yd=new Date(td.getFullYear(),td.getMonth(),td.getDate()-1);let ld='';for(const t of rows)tot[t.date]=(tot[t.date]||0)+(filter?gross(t):t.amt);
+  const tot={},td=new Date(),yd=new Date(td.getFullYear(),td.getMonth(),td.getDate()-1),g={};for(const t of rows)tot[t.date]=(tot[t.date]||0)+(filter?gross(t):t.amt);
   const day=s=>s===iso(td)?'اليوم':s===iso(yd)?'أمس':new Date(s+'T00:00').toLocaleDateString('ar-KW-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}).replace('،','');
-  $('#list').innerHTML=mixed.length?mixed.map(x=>{const s=x.x.date,h=s===ld?'':'<li class="day"><b>'+day(s)+'</b><span>'+(tot[s]?esc(money(tot[s])):'')+'</span></li>';ld=s;return h+x.h}).join(''):'<li class="empty" style="display:block">ما فيه مصاريف مسجلة'+(fa?' في هذا الحساب':'')+' لهذا الشهر.</li>';
+  for(const x of mixed)(g[x.x.date]=g[x.x.date]||[]).push(x.h);
+  $('#list').innerHTML=mixed.length?Object.keys(g).map((s,i)=>{const op=s in dayOpen?dayOpen[s]:i<2,n=g[s].length;
+    return '<li class="g dg"><button type="button" class="gh" data-day="'+s+'" aria-expanded="'+op+'"><span><span class="n">'+day(s)+'</span><span class="c">'+(n===1?'عملية وحدة':n===2?'عمليتين':n+(n<=10?' عمليات':' عملية'))+'</span></span><span class="a">'+(tot[s]?esc(money(tot[s])):'')+'</span>'+CHEV+'</button></li>'+(op?g[s].join(''):'')}).join(''):'<li class="empty" style="display:block">ما فيه مصاريف مسجلة'+(fa?' في هذا الحساب':'')+' لهذا الشهر.</li>';
   }
   $('#swh').hidden=!!S.noSwipeHint||!$('#list li.sw');
   $('#ach').hidden=!!S.noAccHint||acc.length<2;
@@ -678,6 +680,7 @@ document.addEventListener('click',e=>{
   if(el.id!=='wipe'&&wipeArm){wipeArm=false;render()}
   if(el.classList.contains('acc')){filter=el.dataset.id;render();setPage('log');return}
   if(el.dataset.cat!==undefined){formCat=el.dataset.cat;$('#catpick').classList.remove('miss');renderCats();return}
+  if(el.dataset.day){dayOpen[el.dataset.day]=el.getAttribute('aria-expanded')!=='true';render();return}
   if(el.dataset.grp!==undefined){const c=el.dataset.grp;openCats.has(c)?openCats.delete(c):openCats.add(c);render();return}
   if(el.dataset.tab!==undefined){filter=el.dataset.tab||null;render();return}
   if(el.dataset.edit){openEdit(el.dataset.edit);return}
