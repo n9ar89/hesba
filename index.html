@@ -216,7 +216,7 @@ h1,h2,b,strong{font-weight:800}
       <div class="btns"><button type="button" id="wipe" class="danger">امسح مصاريف هذا الشهر</button></div>
       <p class="hint">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
     </div>
-    <p class="hint" style="text-align:center;margin-top:22px">حسبة · الإصدار 1.8 · <bdi dir="ltr">by NaSSaR</bdi></p>
+    <p class="hint" style="text-align:center;margin-top:22px">حسبة · الإصدار 1.9 · <bdi dir="ltr">by NaSSaR</bdi></p>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -463,7 +463,7 @@ function render(){
   const tot={},td=new Date(),yd=new Date(td.getFullYear(),td.getMonth(),td.getDate()-1),g={};for(const t of rows)tot[t.date]=(tot[t.date]||0)+(filter?gross(t):t.amt);
   const day=s=>s===iso(td)?'اليوم':s===iso(yd)?'أمس':new Date(s+'T00:00').toLocaleDateString('ar-KW-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}).replace('،','');
   for(const x of mixed)(g[x.x.date]=g[x.x.date]||[]).push(x.h);
-  $('#list').innerHTML=mixed.length?Object.keys(g).map((s,i)=>{const op=s in dayOpen?dayOpen[s]:i<2,n=g[s].length;
+  $('#list').innerHTML=mixed.length?Object.keys(g).map(s=>{const op=!!dayOpen[s],n=g[s].length;
     return '<li class="g dg"><button type="button" class="gh" data-day="'+s+'" aria-expanded="'+op+'"><span><span class="n">'+day(s)+'</span><span class="c">'+(n===1?'عملية وحدة':n===2?'عمليتين':n+(n<=10?' عمليات':' عملية'))+'</span></span><span class="a">'+(tot[s]?esc(money(tot[s])):'')+'</span>'+CHEV+'</button></li>'+(op?g[s].join(''):'')}).join(''):'<li class="empty" style="display:block">ما فيه مصاريف مسجلة'+(fa?' في هذا الحساب':'')+' لهذا الشهر.</li>';
   }
   $('#swh').hidden=!!S.noSwipeHint||!$('#list li.sw');
