@@ -28,8 +28,10 @@ h2{font-size:20px;margin:0 0 12px}
 .figs{display:grid;gap:6px;text-align:end}
 .figs div{display:grid}.figs b{font-size:20px;white-space:nowrap}.figs span{font-size:14px;opacity:.9}
 .sample{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;background:var(--mist);padding:10px 14px;border-radius:12px;margin-bottom:18px}
-.accs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
-.acc{text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:16px;display:grid;gap:6px}
+.accs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;position:relative}
+.acc{text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:16px;display:grid;gap:6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.acc.slot{border:2px dashed var(--g2);background:var(--mist)}.acc.slot>*{visibility:hidden}
+.acc.lift{position:fixed;z-index:8;margin:0;pointer-events:none;transform:scale(1.05) rotate(-2deg);box-shadow:0 18px 36px rgba(0,0,0,.22);border-color:var(--g2)}
 .acc[aria-pressed=true]{border-color:var(--g2);box-shadow:0 0 0 2px var(--g2) inset}
 .acc .n{font-weight:700}
 .acc .r{font-size:24px;font-weight:800;line-height:1.1;white-space:nowrap}
@@ -167,6 +169,7 @@ button,input,select,textarea{font-family:inherit;font-weight:inherit}
 <main class="band">
     <section class="accwrap">
       <div class="lh"><h2>الحسابات</h2><div class="btns"><button class="chip" id="opentr" type="button">⇄ تحويل</button><button class="chip" id="editacc" type="button">✎ عدّل الحسابات</button></div></div>
+      <p class="swh" id="ach" hidden style="margin-top:12px"><span>⇅ اضغط مطوّل على الحساب واسحبه لترتيبه</span><button type="button" data-hide="noAccHint" aria-label="سكّر الملاحظة">×</button></p>
       <div class="accs" id="accs" style="margin-top:12px"></div>
     </section>
 </main>
@@ -178,7 +181,7 @@ button,input,select,textarea{font-family:inherit;font-weight:inherit}
       <div id="listbox">
         <div class="tabs" id="tabs" role="tablist"></div>
         <p class="tsum" id="tsum"></p>
-        <p class="swh" id="swh" hidden><span>⇠ اسحب أي عملية لليسار للتعديل أو الحذف</span><button type="button" id="swhx" aria-label="سكّر الملاحظة">×</button></p>
+        <p class="swh" id="swh" hidden><span>⇠ اسحب أي عملية لليسار للتعديل أو الحذف</span><button type="button" data-hide="noSwipeHint" aria-label="سكّر الملاحظة">×</button></p>
         <ul id="list"></ul>
       </div>
     </section>
@@ -207,7 +210,7 @@ button,input,select,textarea{font-family:inherit;font-weight:inherit}
         <div class="btns"><button type="button" id="backup">احفظ نسخة احتياطية (ملف)</button><button type="button" id="restorebtn">رجّع من ملف</button></div>
         <input type="file" id="restorefile" accept=".json,application/json,text/plain" hidden>
         <p class="ok" id="bkok"></p>
-        <p class="hint" style="text-align:center;margin-top:8px">حسبة · الإصدار 1.4 · <bdi dir="ltr">by NaSSaR</bdi></p>
+        <p class="hint" style="text-align:center;margin-top:8px">حسبة · الإصدار 1.5 · <bdi dir="ltr">by NaSSaR</bdi></p>
       </div>
     </details>
 </main>
@@ -456,6 +459,7 @@ function render(){
   $('#list').innerHTML=mixed.length?mixed.map(x=>x.h).join(''):'<li class="empty" style="display:block">ما فيه مصاريف مسجلة'+(fa?' في هذا الحساب':'')+' لهذا الشهر.</li>';
   }
   $('#swh').hidden=!!S.noSwipeHint||!$('#list li.sw');
+  $('#ach').hidden=!!S.noAccHint||acc.length<2;
 
   $('#cur').value=S.currency;
   $('#ovf').checked=S.overflow!==false;
@@ -469,9 +473,9 @@ function render(){
   $('#wipe').textContent=wipeArm?'اضغط مرة ثانية للتأكيد':'امسح مصاريف هذا الشهر';
 }
 
-function toast(msg,fn,warn){
+function toast(msg,fn,warn,ms){
   undo=fn;$('#undo').hidden=!fn;$('#tmsg').textContent=msg;$('#toast').hidden=false;$('#toast').classList.toggle('bad',!!warn);
-  clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').hidden=true;undo=null},warn?10000:6000);
+  clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').hidden=true;undo=null},ms||(warn?10000:6000));
 }
 
 $('#date').value=defDate();
@@ -636,12 +640,36 @@ $('#list').addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],d
 $('#list').addEventListener('touchend',()=>{if(!sw)return;
   if(sw.dir===1){swipedAt=Date.now();sw.mv.style.transition='';sw.mv.style.transform='';sw.li.classList.toggle('open',sw.d<-sw.w/2)}
   sw=null});
+
+// ترتيب الحسابات: اضغط مطوّل على الحساب واسحبه لمكانه الجديد
+const accs=$('#accs');let dg=null;
+accs.addEventListener('touchstart',e=>{const el=e.target.closest('.acc');if(e.touches.length>1||!el||!accs.querySelector('.acc+.acc'))return;
+  const t=e.touches[0];dg={el,x:t.clientX,y:t.clientY,cx:t.clientX,cy:t.clientY,tm:setTimeout(lift,450)}},{passive:true});
+function lift(){const r=dg.el.getBoundingClientRect(),c=dg.el.cloneNode(true);
+  c.classList.add('lift');c.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
+  document.body.appendChild(c);dg.el.classList.add('slot');Object.assign(dg,{c,r,on:1});autoScroll()}
+function hit(){const R=accs.getBoundingClientRect(),x=dg.cx-R.left,y=dg.cy-R.top,s=dg.el,cs=[...accs.children];
+  const o=cs.find(c=>c!==s&&x>=c.offsetLeft&&x<c.offsetLeft+c.offsetWidth&&y>=c.offsetTop&&y<c.offsetTop+c.offsetHeight);if(!o)return;
+  const b=cs.map(c=>c.getBoundingClientRect());accs.insertBefore(s,cs.indexOf(o)>cs.indexOf(s)?o.nextSibling:o);
+  cs.forEach((c,i)=>{const dx=b[i].left-R.left-c.offsetLeft,dy=b[i].top-R.top-c.offsetTop;if(c===s||!dx&&!dy)return;
+    c.style.transition='none';c.style.transform='translate('+dx+'px,'+dy+'px)';c.offsetWidth;c.style.transition='transform .2s';c.style.transform=''})}
+function autoScroll(){if(!dg)return;const v=dg.cy>innerHeight-130?6:dg.cy<80?-6:0;if(v){scrollBy(0,v);hit()}requestAnimationFrame(autoScroll)}
+accs.addEventListener('touchmove',e=>{if(!dg)return;const t=e.touches[0];
+  if(!dg.on){if(Math.hypot(t.clientX-dg.x,t.clientY-dg.y)>10){clearTimeout(dg.tm);dg=null}return}
+  e.preventDefault();dg.cx=t.clientX;dg.cy=t.clientY;dg.c.style.left=dg.r.left+dg.cx-dg.x+'px';dg.c.style.top=dg.r.top+dg.cy-dg.y+'px';hit()},{passive:false});
+const drop=e=>{if(!dg)return;clearTimeout(dg.tm);
+  if(dg.on){if(e.cancelable)e.preventDefault();swipedAt=Date.now();dg.c.remove();
+    const m=M(),old=m.accounts.slice(),ids=[...accs.children].map(c=>c.dataset.id);
+    if(e.type==='touchend'&&ids.some((id,i)=>id!==old[i].id)){m.accounts=ids.map(id=>old.find(a=>a.id===id));save();toast('انحفظ ترتيب الحسابات',()=>{m.accounts=old;save()},0,2000)}
+    else render()}
+  dg=null};
+accs.addEventListener('touchend',drop);accs.addEventListener('touchcancel',drop);
 document.addEventListener('click',e=>{
   const op=document.querySelector('#list li.open');
   if(op){op.classList.remove('open');if(!e.target.closest('.act')&&e.target.closest('#list'))return}
-  if(Date.now()-swipedAt<300&&e.target.closest('#list .mv'))return;
+  if(Date.now()-swipedAt<300&&e.target.closest('#list .mv,#accs'))return;
   const el=e.target.closest('button');if(!el)return;
-  if(el.id==='swhx'){S.noSwipeHint=1;save();return}
+  if(el.dataset.hide){S[el.dataset.hide]=1;save();return}
   if(el.id!=='wipe'&&wipeArm){wipeArm=false;render()}
   if(el.classList.contains('acc')){filter=el.dataset.id;render();setPage('log');return}
   if(el.dataset.cat!==undefined){formCat=el.dataset.cat;$('#catpick').classList.remove('miss');renderCats();return}
