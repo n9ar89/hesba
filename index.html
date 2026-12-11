@@ -225,7 +225,7 @@ h1,h2,b,strong{font-weight:800}
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.12 · <bdi dir="ltr">by NaSSaR</bdi></span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.13 · <bdi dir="ltr">by NaSSaR</bdi></span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -382,7 +382,7 @@ const mName=k=>{const[y,m]=k.split('-').map(Number);if(SD()===1)return new Date(
 const shift=(k,d)=>{let[y,m]=k.split('-').map(Number);m+=d;if(m>12){m=1;y++}if(m<1){m=12;y--}return y+'-'+pad(m)};
 
 function status(t){$('#status').textContent=t}
-function save(){reflowAll();sync();render();try{const d=JSON.stringify(S);localStorage.setItem('hesba-data',d);localStorage.setItem('hesba-data-bak',d);status('محفوظ ✓')}catch(e){status('⚠︎ ما انحفظ');toast('ما قدرت أحفظ البيانات في الجوال: '+(e&&e.message||e),null,true)}}
+function save(){reflowAll();sync();render();try{const d=JSON.stringify(S);localStorage.setItem('hesba-data',d);localStorage.setItem('hesba-data-bak',d);status('')}catch(e){status('⚠︎ ما انحفظ');toast('ما قدرت أحفظ البيانات في الجوال: '+(e&&e.message||e),null,true)}}
 
 function setPage(pg){for(const d of document.querySelectorAll('.pg'))d.hidden=d.dataset.pg!==pg;
   for(const b of document.querySelectorAll('.tabbar button')){if(b.dataset.page===pg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
