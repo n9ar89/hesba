@@ -101,14 +101,26 @@ li.sub.sw{padding-inline-start:0}li.sub.sw .mv{background:var(--mist);padding-in
 .swh span{flex:1}.swh button{flex:none;width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:20px}
 .empty{color:var(--mute);padding:18px 0}
 .sect{font-size:14px;color:var(--mute);font-weight:800;margin:20px 6px 8px}
-.sc{background:var(--mist);border-radius:18px;padding:16px;display:grid;gap:12px}.sc.dz{background:none;border:1.5px solid rgba(229,72,77,.35)}.dz .danger{flex:1}
+.grp{background:var(--mist);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;width:100%;border:0;background:none;color:var(--ink);font-size:16px;text-align:start;position:relative}
+.row::before{content:"";position:absolute;top:0;inset-inline:56px 0;border-top:1px solid var(--line)}.grp>.row:first-child::before{display:none}
+.row.in{padding-inline-start:56px}.row .t{flex:1}.row .v{color:var(--mute)}
+.bd{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.bd svg,.cv{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.cv{width:16px;stroke:var(--mute);stroke-width:2.4;flex:none}
+.row select{width:auto;max-width:55%;min-height:0;align-self:stretch;border:0;background:none;padding:0;color:var(--mute);-webkit-appearance:none;appearance:none}
+.row.in input{min-height:40px;flex:1}.row input.val{flex:none;width:64px;min-height:36px;padding:4px;text-align:center;font-weight:800}
+.tg{-webkit-appearance:none;appearance:none;flex:none;width:51px;height:31px;min-height:0;padding:0;border:0;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.tg::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:inset-inline-start .2s}
+.tg:checked{background:var(--g2)}.tg:checked::after{inset-inline-start:22px}
+.sm{border:0;border-radius:10px;background:var(--g);color:#fff;font-weight:800;min-height:40px;padding:6px 16px}
+.dzr .t{color:var(--bad);font-weight:700}
+.foot{font-size:13px;color:var(--mute);margin:8px 14px 0;line-height:1.6}
+.about{display:grid;justify-items:center;gap:2px;margin:30px 0 10px;color:var(--mute);font-size:13px}.about img{width:52px;height:52px;border-radius:12px;margin-bottom:6px}.about b{color:var(--ink);font-size:16px}
 .set{display:grid;gap:12px;margin-top:10px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ae{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 44px;gap:8px;align-items:end}
 .ae button{height:46px;border:1px solid var(--line);background:var(--bg);border-radius:10px;color:var(--mute)}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btns button{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);border-radius:10px}
-.btns .danger{color:var(--bad)}
 .hint{font-size:14px;color:var(--mute);margin:0}
 .toast{position:fixed;z-index:8;inset-inline:16px;bottom:calc(92px + env(safe-area-inset-bottom));margin-inline:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .sheet:not([hidden])~.toast{bottom:auto;top:max(16px,env(safe-area-inset-top))}
@@ -143,7 +155,7 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .lock h2{font-size:28px;margin:0}
 .lock input{font-size:28px;text-align:center;letter-spacing:.4em;max-width:240px;margin:auto}
 .lock p{margin:0;min-height:1.5em}
-.ok{color:var(--g2);font-size:14px;margin:0}.ok:empty{display:none}
+.ok{color:var(--g2);font-size:14px;margin:6px 14px 0}.ok:empty{display:none}
 
 h1,h2,b,strong{font-weight:800}
 </style></head><body><template id="tpl">
@@ -181,34 +193,39 @@ h1,h2,b,strong{font-weight:800}
 <div class="pg" data-pg="set" hidden>
 <main class="band">
     <h2 class="logh">الإعدادات</h2>
-    <p class="sect">الميزانية والشهر</p>
-    <div class="sc">
-      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="ovf" style="width:22px;min-height:22px;flex:none"> إذا تجاوزت رصيد أي حساب أو مبلغ أي بند، الزيادة تنخصم تلقائياً من الحساب اللي تختاره تحت</label>
-      <div class="two" id="ovfpick"><label>ينخصم من حساب<select id="ovfacc"></select></label><label id="ovfcatl">البند<select id="ovfcat"></select></label></div>
-      <p class="hint" id="ovfhint"></p>
-      <label>يوم نزول الراتب (الشهر يبدأ منه)<input id="sday" inputmode="numeric" autocomplete="off" min="1" max="28"></label>
-      <label>العملة<select id="cur"><option>د.ك</option><option>ر.س</option><option>د.إ</option><option>ر.ق</option><option>د.ب</option><option>ر.ع</option></select></label>
-      <p class="hint">الشهر الجديد ياخذ نفس الحسابات والأرصدة تلقائياً.</p>
+    <p class="sect">الشهر والعملة</p>
+    <div class="grp">
+      <label class="row"><i class="bd" style="background:#008f55"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><span class="t">يوم نزول الراتب</span><input class="val" id="sday" inputmode="numeric" autocomplete="off"></label>
+      <label class="row"><i class="bd" style="background:#0a84ff"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/></svg></i><span class="t">العملة</span><select id="cur"><option>د.ك</option><option>ر.س</option><option>د.إ</option><option>ر.ق</option><option>د.ب</option><option>ر.ع</option></select><svg class="cv" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></svg></label>
     </div>
+    <p class="foot">الشهر يبدأ من يوم الراتب، والشهر الجديد ياخذ نفس الحسابات والأرصدة.</p>
+    <p class="sect">تغطية التجاوز</p>
+    <div class="grp">
+      <label class="row"><i class="bd" style="background:#ff9f0a"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v6a2 2 0 0 0 4 0"/></svg></i><span class="t">غطِّ التجاوز تلقائياً</span><input type="checkbox" class="tg" id="ovf"></label>
+      <div id="ovfpick"><label class="row in"><span class="t">ينخصم من حساب</span><select id="ovfacc"></select><svg class="cv" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></svg></label><label class="row in" id="ovfcatl"><span class="t">البند</span><select id="ovfcat"></select><svg class="cv" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></svg></label></div>
+    </div>
+    <p class="foot" id="ovfhint"></p>
     <p class="sect">القفل</p>
-    <div class="sc">
-      <label>رمز القفل (٤ أرقام أو أكثر، خلّه فاضي عشان تلغي القفل)<input id="pinset" type="password" inputmode="numeric" autocomplete="off" placeholder="بدون قفل"></label>
-      <div class="btns"><button type="button" id="savepin">احفظ الرمز</button></div>
-      <p class="ok" id="pinok"></p>
+    <div class="grp">
+      <div class="row"><i class="bd" style="background:#5e5ce6"><svg viewBox="0 0 24 24"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><span class="t">رمز القفل</span><span class="v" id="pinst"></span></div>
+      <div class="row in"><input id="pinset" type="password" inputmode="numeric" autocomplete="off" placeholder="من 4 إلى 8 أرقام" aria-label="رمز القفل"><button type="button" class="sm" id="savepin">احفظ</button></div>
     </div>
+    <p class="foot">خلّ الخانة فاضية واحفظ عشان تلغي القفل.</p>
+    <p class="ok" id="pinok"></p>
     <p class="sect">النسخة الاحتياطية</p>
-    <div class="sc">
-      <p class="hint">النسخة الاحتياطية ملف تحفظه في «الملفات» أو iCloud. لو مسحت التطبيق أو غيرت جوالك، اختار الملف وترجع بياناتك.</p>
-      <div class="btns"><button type="button" id="backup">احفظ نسخة احتياطية (ملف)</button><button type="button" id="restorebtn">رجّع من ملف</button></div>
-      <input type="file" id="restorefile" accept=".json,application/json,text/plain" hidden>
-      <p class="ok" id="bkok"></p>
+    <div class="grp">
+      <button type="button" class="row" id="backup"><i class="bd" style="background:#30b0c7"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></i><span class="t">احفظ نسخة احتياطية</span><svg class="cv" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="row" id="restorebtn"><i class="bd" style="background:#34c759"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></i><span class="t">رجّع من ملف</span><svg class="cv" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
     </div>
+    <input type="file" id="restorefile" accept=".json,application/json,text/plain" hidden>
+    <p class="foot">احفظ الملف في «الملفات» أو iCloud. لو مسحت التطبيق أو غيرت جوالك، ترجع بياناتك منه.</p>
+    <p class="ok" id="bkok"></p>
     <p class="sect">منطقة الخطر</p>
-    <div class="sc dz">
-      <div class="btns"><button type="button" id="wipe" class="danger">امسح مصاريف هذا الشهر</button></div>
-      <p class="hint">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
+    <div class="grp">
+      <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
-    <p class="hint" style="text-align:center;margin-top:22px">حسبة · الإصدار 1.11 · <bdi dir="ltr">by NaSSaR</bdi></p>
+    <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.12 · <bdi dir="ltr">by NaSSaR</bdi></span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -391,7 +408,7 @@ function render(){
     if(document.activeElement!==$('#ovfacc'))$('#ovfacc').innerHTML=(ca?'':'<option value="" selected>اختار حساب</option>')+acc.map(a=>'<option value="'+esc(a.id)+'"'+(ca&&a.id===ca.id?' selected':'')+'>'+esc(a.name)+'</option>').join('');
     $('#ovfcatl').hidden=!cc;
     if(cc&&document.activeElement!==$('#ovfcat'))$('#ovfcat').innerHTML=ca.cats.map(c=>'<option'+(c===cc?' selected':'')+'>'+esc(c)+'</option>').join('');
-    $('#ovfhint').textContent=!on?'':ca?'أي زيادة تنخصم من حساب «'+ca.name+'»'+(cc?' · بند «'+cc+'»':'')+'. الاختيار ثابت لكل الشهور.':'اختار الحساب اللي تنخصم منه الزيادة.'}
+    $('#ovfhint').textContent=!on?'إذا تجاوزت رصيد أي حساب أو بند، يطلع لك تنبيه بس.':ca?'إذا تجاوزت رصيد أي حساب أو بند، الزيادة تنخصم من هني. الحين: «'+ca.name+'»'+(cc?' · بند «'+cc+'»':'')+'.':'اختار الحساب اللي تنخصم منه الزيادة.'}
   $('#allochint').textContent='ميزانية الشهر (مجموع الأرصدة): '+money(as);
 
 
@@ -457,7 +474,7 @@ function render(){
   $('#ach').hidden=!!S.noAccHint||acc.length<2;
 
   $('#cur').value=S.currency;
-  $('#ovf').checked=S.overflow!==false;
+  $('#ovf').checked=S.overflow!==false;$('#pinst').textContent=S.pin?'مفعّل':'بدون قفل';
   if(document.activeElement!==$('#sday'))$('#sday').value=SD();
   $('#date').min=iso(range(S.cur)[0]);$('#date').max=iso(range(S.cur)[1]);
   const ae=$('#accedit');
@@ -465,7 +482,7 @@ function render(){
     ae.innerHTML=acc.map(a=>'<div class="ae" data-id="'+esc(a.id)+'"><label>اسم الحساب<input data-k="name" value="'+esc(a.name)+'"></label><label>الرصيد<input data-k="alloc" inputmode="decimal" value="'+esc(fmt(a.alloc).replace(/,/g,''))+'"></label><button type="button" data-rm="'+esc(a.id)+'" aria-label="احذف الحساب">×</button><details class="catsed"'+(openCatEd.has(a.id)?' open':'')+' data-acc="'+esc(a.id)+'"><summary>البنود'+(a.cats&&a.cats.length?' ('+a.cats.length+')':' (ما فيه)')+'</summary><p class="hint">اكتب اسم كل بند والمبلغ المحدد له (اختياري). أول بند تنحط فيه المصاريف اللي ما تطابق أي بند.</p>'+(a.cats||[]).map((c,i)=>'<div class="crow"><input data-k="cname" data-i="'+i+'" value="'+esc(c)+'" aria-label="اسم البند"><input data-k="camt" data-i="'+i+'" inputmode="decimal" placeholder="المبلغ" value="'+(a.catAmt&&a.catAmt[c]>0?esc(fmt(a.catAmt[c]).replace(/,/g,'')):'')+'" aria-label="مبلغ البند"><button type="button" data-crm="'+i+'" aria-label="احذف البند">×</button></div>').join('')+'<div class="btns"><button type="button" data-cadd="1">+ أضف بند</button></div>'+(a.cats&&a.catAmt?'<p class="hint">مجموع مبالغ البنود: '+esc(money(a.cats.reduce((x,c)=>x+(a.catAmt[c]||0),0)))+' من رصيد الحساب '+esc(money(a.alloc))+'</p>':'')+'</details></div>').join('');
   }
   renderCats();
-  $('#wipe').textContent=wipeArm?'اضغط مرة ثانية للتأكيد':'امسح مصاريف هذا الشهر';
+  $('#wipe .t').textContent=wipeArm?'اضغط مرة ثانية للتأكيد':'امسح مصاريف هذا الشهر';
 }
 
 function toast(msg,fn,warn){
@@ -753,7 +770,7 @@ if(S.pin){$('#lock').hidden=false;setTimeout(()=>$('#pin').focus(),300)}
 $('#pin').addEventListener('input',e=>{const v=toLatin(e.target.value).trim();if(v===S.pin){$('#lock').hidden=true;e.target.value='';$('#pinerr').textContent=''}else if(v.length>=S.pin.length){$('#pinerr').textContent='الرمز غلط';e.target.value=''}});
 $('#savepin').addEventListener('click',()=>{const raw=toLatin($('#pinset').value).trim();
   if(raw===''){delete S.pin;save();$('#pinok').textContent='انلغى القفل.';return}
-  if(!/^\d{4,8}$/.test(raw)){$('#pinok').textContent='الرمز لازم يكون من ٤ إلى ٨ أرقام.';return}
+  if(!/^\d{4,8}$/.test(raw)){$('#pinok').textContent='الرمز لازم يكون من 4 إلى 8 أرقام.';return}
   S.pin=raw;$('#pinset').value='';save();$('#pinok').textContent='انحفظ الرمز، بيطلبه كل ما تفتح التطبيق.'});
 $('#backup').addEventListener('click',async()=>{const c={...S};delete c.pin;const name='hesba-backup-'+iso(new Date())+'.json';
   const blob=new Blob([JSON.stringify(c,null,1)],{type:'application/json'});
