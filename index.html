@@ -163,6 +163,9 @@ h1,h2,b,strong{font-weight:800}
 .pt{width:100%;min-height:44px;border:0;background:none;color:var(--g2);font-weight:800;text-align:start}
 .pfoot{position:sticky;bottom:0;display:grid;gap:8px;background:var(--bg);border-top:1px solid var(--line);padding-top:10px;box-shadow:0 24px 0 var(--bg)}
 .pleft{display:flex;justify-content:space-between;margin:0;font-weight:800}.pleft:empty{display:none}.pleft b{color:var(--g2)}.pleft b.neg{color:var(--bad)}
+.salsum{margin:14px max(5vw,16px) 0;background:var(--mist);border-radius:16px;padding:12px 16px}
+.salsum p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:3px 0}
+.salsum .rest{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;color:var(--g2);font-weight:800}.salsum .rest.neg{color:var(--bad)}
 </style></head><body><template id="tpl">
 <header class="top band">
   <div class="brand"><h1>حسبة</h1><span id="status" class="status" aria-live="polite"></span></div>
@@ -176,6 +179,7 @@ h1,h2,b,strong{font-weight:800}
   <div class="bar" role="presentation"><i id="barfill"></i></div>
   <div class="stats" id="figs"></div>
 </section>
+<div class="salsum" id="salsum" hidden></div>
 <main class="band">
     <section class="accwrap">
       <div class="lh"><h2>الحسابات</h2><div class="btns"><button class="chip" id="opentr" type="button">⇄ تحويل</button><button class="chip" id="editacc" type="button">✎ عدّل الحسابات</button></div></div>
@@ -234,7 +238,7 @@ h1,h2,b,strong{font-weight:800}
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.23</span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.24</span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -248,6 +252,7 @@ h1,h2,b,strong{font-weight:800}
   <h2>الخطة الشهرية</h2>
   <p class="hint">تتكرر كل شهر. عدّلها متى ما تبي، والشهور اللي طافت ما تتغير.</p>
   <label>الراتب<input id="psal" inputmode="decimal" autocomplete="off" placeholder="اكتب راتبك"></label>
+  <div class="pc" id="ploans"></div>
   <div id="pacc"></div>
   <div class="btns"><button type="button" id="addacc">+ أضف حساب</button><button type="button" id="pcancel">إلغاء</button></div>
   <div class="pfoot"><p class="pleft" id="pleft"></p><p class="err" id="perr"></p><button type="button" class="go" id="psave">احفظ</button></div>
@@ -410,6 +415,9 @@ function render(){
   }
   $('#figs').innerHTML=figs.map(f=>'<div><span>'+f[0]+'</span><b>'+esc(fmt(f[1]))+'</b></div>').join('');
   $('#amtcur').textContent=S.currency;
+  {const pl=S.plan,box=$('#salsum');box.hidden=!(pl&&pl.salary>0&&S.cur>=todayKey());
+    if(!box.hidden){const loans=sumLoans(pl.loans),onAcc=r3(pl.accounts.reduce((x,a)=>x+a.alloc,0)),rest=r3(pl.salary-loans-onAcc),row=(n,v,c)=>'<p'+(c?' class="'+c+'"':'')+'><span>'+n+'</span><b>'+esc(v)+'</b></p>';
+      box.innerHTML='<b>ملخص الراتب</b>'+row('الراتب',fmt(pl.salary))+(loans>0?row('القروض (مخصومة)','− '+fmt(loans)):'')+row('على الحسابات','− '+fmt(onAcc))+row(rest<0?'زايد عن الراتب':'باقي بدون توزيع',fmt(Math.abs(rest)),rest<0?'rest neg':'rest')}}
   {const ca=coverAcc(m),on=S.overflow!==false,cc=ca&&coverCatOf(ca);$('#ovfpick').hidden=!on;
     if(document.activeElement!==$('#ovfacc'))$('#ovfacc').innerHTML=(ca?'':'<option value="" selected>اختار حساب</option>')+acc.map(a=>'<option value="'+esc(a.id)+'"'+(ca&&a.id===ca.id?' selected':'')+'>'+esc(a.name)+'</option>').join('');
     $('#ovfcatl').hidden=!cc;
@@ -740,6 +748,7 @@ $('#ovfcat').addEventListener('change',e=>{S.coverCat=e.target.value;e.target.bl
 $('#cur').addEventListener('change',e=>{S.currency=e.target.value;save()});
 /* الخطة الشهرية: الراتب والحسابات والبنود، تنطبق على الشهر الحالي والجاي */
 let P=null;const openP=new Set();
+const sumLoans=l=>r3((l||[]).reduce((x,c)=>x+c.amt,0));
 const plain=n=>n>0?fmt(n).replace(/,/g,''):'';
 const toItems=a=>(a.cats||[]).map(c=>({orig:c,name:c,amt:a.catAmt&&a.catAmt[c]||0}));
 function openPlan(){
@@ -750,10 +759,11 @@ function openPlan(){
       for(const m of months){const o=m.accounts.find(x=>x.cats&&(x.id===a.id||x.name===a.name));if(o)return{...a,cats:o.cats,catAmt:o.catAmt}}
       return a});
   }
-  P={salary:S.plan&&S.plan.salary||0,accounts:src.map(a=>({id:a.id,name:a.name,alloc:a.alloc,items:toItems(a)}))};
+  P={salary:S.plan&&S.plan.salary||0,loans:(S.plan&&S.plan.loans||[]).map(l=>({...l})),accounts:src.map(a=>({id:a.id,name:a.name,alloc:a.alloc,items:toItems(a)}))};
   openP.clear();$('#psal').value=plain(P.salary);$('#perr').textContent='';renderPlan();$('#plan').hidden=false;$('#plan .sheetbox').scrollTop=0;
 }
 function renderPlan(){
+  $('#ploans').innerHTML='<p class="hint"><b>القروض</b> · تنخصم من الراتب كل شهر بروحها</p>'+P.loans.map((l,i)=>'<div class="crow" data-l="'+i+'"><input data-k="lname" maxlength="30" value="'+esc(l.name)+'" placeholder="اسم القرض" aria-label="اسم القرض"><input data-k="lamt" inputmode="decimal" value="'+plain(l.amt)+'" placeholder="المبلغ" aria-label="مبلغ القرض"><button type="button" data-ldel="1" aria-label="احذف القرض">×</button></div>').join('')+'<div class="btns"><button type="button" data-ladd="1">+ قرض</button></div>';
   $('#pacc').innerHTML=P.accounts.map((a,i)=>{const op=openP.has(a.id);
     return '<div class="pc" data-i="'+i+'"><div class="crow"><input data-k="name" maxlength="40" value="'+esc(a.name)+'" placeholder="اسم الحساب" aria-label="اسم الحساب"><input data-k="alloc" inputmode="decimal" value="'+plain(a.alloc)+'" placeholder="المبلغ" aria-label="مبلغ الحساب"><button type="button" data-pdel="1" aria-label="احذف الحساب">×</button></div>'+
       '<button type="button" class="pt" data-open="1" aria-expanded="'+op+'">البنود ('+a.items.length+') '+(op?'▴':'▾')+'</button>'+
@@ -764,11 +774,12 @@ function renderPlan(){
 function planTotals(){
   for(const box of document.querySelectorAll('#pacc .pc')){const a=P.accounts[box.dataset.i],h=box.querySelector('[data-sum]');
     if(h)h.textContent=a.items.length?'مجموع البنود '+money(a.items.reduce((x,c)=>x+c.amt,0))+' من '+money(a.alloc):''}
-  const rest=r3(P.salary-P.accounts.reduce((x,a)=>x+a.alloc,0));
+  const rest=r3(P.salary-sumLoans(P.loans)-P.accounts.reduce((x,a)=>x+a.alloc,0));
   $('#pleft').innerHTML=P.salary>0?'<span>'+(rest<0?'زايد عن الراتب':'باقي من الراتب')+'</span><b class="'+(rest<0?'neg':'')+'">'+esc(money(Math.abs(rest)))+'</b>':'';
 }
 $('#plan').addEventListener('input',e=>{const t=e.target,k=t.dataset.k,v=t.value===''&&t.dataset.old!==undefined?t.dataset.old:t.value,n=r3(num(v)||0);
   if(t.id==='psal')P.salary=n;
+  else if(k==='lname'||k==='lamt'){const l=P.loans[t.closest('[data-l]').dataset.l];if(k==='lname')l.name=v;else l.amt=n}
   else if(k){const a=P.accounts[t.closest('.pc').dataset.i],c=a.items[(t.closest('[data-j]')||{dataset:{}}).dataset.j];
     if(k==='name')a.name=v;else if(k==='alloc')a.alloc=n;else if(k==='cname')c.name=v;else c.amt=n}
   planTotals()});
@@ -776,7 +787,9 @@ $('#plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.id==='pcancel'){$('#plan').hidden=true;return}
   if(b.id==='psave'){savePlan();return}
   if(b.id==='addacc'){P.accounts.push({id:uid('a'),name:'',alloc:0,items:[]});renderPlan();const f=$('#pacc .pc:last-child input');f.focus();return}
-  const box=b.closest('.pc');if(!box)return;const i=+box.dataset.i,a=P.accounts[i];
+  if(b.dataset.ladd){P.loans.push({name:'',amt:0});renderPlan();$('#ploans [data-l="'+(P.loans.length-1)+'"] input').focus();return}
+  if(b.dataset.ldel){P.loans.splice(+b.closest('[data-l]').dataset.l,1);renderPlan();return}
+  const box=b.closest('#pacc .pc');if(!box)return;const i=+box.dataset.i,a=P.accounts[i];
   if(b.dataset.pdel){if(P.accounts.length<=1)return;P.accounts.splice(i,1)}
   else if(b.dataset.open){if(!openP.delete(a.id))openP.add(a.id)}
   else if(b.dataset.iadd){a.items.push({orig:null,name:'',amt:0})}
@@ -793,8 +806,10 @@ function savePlan(){
     renames[a.id]=new Map(d.items.map((c,j)=>[c.orig,cats[j]]).filter(([o,n])=>o&&o!==n));
     accounts.push(a);
   }
+  const loans=P.loans.map(l=>({name:l.name.trim(),amt:l.amt})).filter(l=>l.name||l.amt>0);
+  if(loans.some(l=>!l.name||!(l.amt>0)))return err('اكتب اسم ومبلغ كل قرض.');
   const before=JSON.stringify(S);
-  S.plan={salary:P.salary,accounts};
+  S.plan={salary:P.salary,loans,accounts};
   const rc=renames[S.coverAcc];if(rc&&rc.has(S.coverCat))S.coverCat=rc.get(S.coverCat);
   ensure(todayKey());
   for(const k in S.months)if(k>=todayKey())applyPlan(S.months[k],renames);
@@ -840,7 +855,7 @@ $('#restorebtn').addEventListener('click',()=>$('#restorefile').click());
 $('#restorefile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   let o;try{o=JSON.parse((await f.text()).trim())}catch(_){o=null}
   if(!validState(o)){$('#bkok').textContent='الملف هذا مو نسخة احتياطية صحيحة.';return}
-  const p=o.plan;if(p&&!(Array.isArray(p.accounts)&&p.accounts.every(a=>a&&a.id&&typeof a.name==='string'&&typeof a.alloc==='number')))delete o.plan;
+  const p=o.plan;if(p&&!(typeof p.salary==='number'&&Array.isArray(p.accounts)&&p.accounts.every(a=>a&&a.id&&typeof a.name==='string'&&typeof a.alloc==='number')&&(p.loans===undefined||Array.isArray(p.loans)&&p.loans.every(l=>l&&typeof l.name==='string'&&typeof l.amt==='number'))))delete o.plan;
   const old=S;o.pin=S.pin;if(!o.pin)delete o.pin;
   swapState(o);$('#bkok').textContent='رجعت البيانات ✓';
   toast('رجعت البيانات من الملف',()=>swapState(old));
