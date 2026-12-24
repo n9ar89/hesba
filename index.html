@@ -163,12 +163,15 @@ h1,h2,b,strong{font-weight:800}
 .pt{width:100%;min-height:44px;border:0;background:none;color:var(--g2);font-weight:800;text-align:start}
 .pfoot{position:sticky;bottom:0;display:grid;gap:8px;background:var(--bg);border-top:1px solid var(--line);padding-top:10px;box-shadow:0 24px 0 var(--bg)}
 .pleft{display:flex;justify-content:space-between;margin:0;font-weight:800}.pleft:empty{display:none}.pleft b{color:var(--g2)}.pleft b.neg{color:var(--bad)}
-.salsum{margin:14px max(5vw,16px) 0;background:var(--mist);border-radius:16px;padding:12px 16px}
+.salsum{margin:14px max(5vw,16px) 0;background:var(--mist);border-radius:16px;padding:4px 8px 4px 16px}
 .salsum p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:3px 0}
 .salsum .rest{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;color:var(--g2);font-weight:800}.salsum .rest.neg{color:var(--bad)}
-button.salsum{display:block;width:calc(100% - 2*max(5vw,16px));border:1px solid var(--line);text-align:start;color:var(--ink)}
 .salsum span.p{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
-.salsum .sh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.salsum .sh{display:flex;align-items:center;gap:8px}
+.fold{flex:1;display:flex;justify-content:space-between;gap:8px;min-height:44px;align-items:center;border:0;background:none;padding:0;text-align:start;font-weight:800}
+.fold b{color:var(--g2)}
+.acc.side .n small{color:var(--g2)}
+.salsum .more{padding-bottom:8px}
 .eye{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 12px;font-size:14px}
 </style></head><body><template id="tpl">
 <header class="top band">
@@ -184,7 +187,6 @@ button.salsum{display:block;width:calc(100% - 2*max(5vw,16px));border:1px solid 
   <div class="stats" id="figs"></div>
 </section>
 <div class="salsum" id="salsum" hidden></div>
-<button type="button" class="salsum" id="sidebox" hidden></button>
 <main class="band">
     <section class="accwrap">
       <div class="lh"><h2>الحسابات</h2><div class="btns"><button class="chip" id="opentr" type="button">⇄ تحويل</button><button class="chip" id="editacc" type="button">✎ عدّل الحسابات</button></div></div>
@@ -243,7 +245,7 @@ button.salsum{display:block;width:calc(100% - 2*max(5vw,16px));border:1px solid 
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.26</span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.27</span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -329,7 +331,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let S=window.__INIT||{currency:'د.ك',months:{}};
 $('#app').innerHTML=$('#tpl').innerHTML;
 
-let filter=null,undo=null,wipeArm=false,pinEdit=false,showNums=false;
+let filter=null,undo=null,wipeArm=false,pinEdit=false,showNums=false,openSum=false;
 const now=new Date(),pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=iso(now);
@@ -432,20 +434,22 @@ function render(){
   $('#figs').innerHTML=figs.map(f=>'<div><span>'+f[0]+'</span><b>'+esc(fmt(f[1]))+'</b></div>').join('');
   $('#amtcur').textContent=S.currency;
   const hide=v=>showNums?v:'••••';
-  {const pl=S.plan,box=$('#salsum'),has=!!(pl&&pl.salary>0&&S.cur>=todayKey());box.hidden=!has&&!sd;
-    const head=t=>'<div class="sh"><b>'+t+'</b><button type="button" class="eye" id="eye" aria-pressed="'+showNums+'">👁 '+(showNums?'إخفاء':'إظهار')+'</button></div>';
-    if(!has)box.innerHTML=sd?head('الأرقام'):'';
-    else{const loans=sumLoans(pl.loans),onAcc=r3(pl.accounts.reduce((x,a)=>x+a.alloc,0)),rest=r3(pl.salary-loans-onAcc),row=(n,v,c)=>'<p'+(c?' class="'+c+'"':'')+'><span>'+n+'</span><b>'+esc(hide(v))+'</b></p>';
-      box.innerHTML=head('ملخص الراتب')+row('الراتب',fmt(pl.salary))+(loans>0?row('القروض (مخصومة)','− '+fmt(loans)):'')+row('على الحسابات','− '+fmt(onAcc))+row(showNums&&rest<0?'زايد عن الراتب':'باقي بدون توزيع',fmt(Math.abs(rest)),showNums&&rest<0?'rest neg':'rest')}}
+  const eye='<button type="button" class="eye" id="eye" aria-pressed="'+showNums+'">👁 '+(showNums?'إخفاء':'إظهار')+'</button>';
+  const fold=(id,open,title,val,extra)=>'<div class="sh"><button type="button" class="fold" id="'+id+'" aria-expanded="'+open+'"><span>'+title+' '+(open?'▴':'▾')+'</span>'+(open?'':'<b>'+esc(val)+'</b>')+'</button>'+extra+'</div>';
+  const line=(tag,n,v,c)=>'<'+tag+' class="'+c+'"><span>'+n+'</span><b>'+esc(hide(v))+'</b></'+tag+'>';
+  const pl=S.plan,has=!!(pl&&pl.salary>0&&S.cur>=todayKey());
+  {const box=$('#salsum');box.hidden=!has&&!sd;
+    if(!has)box.innerHTML=sd?'<div class="sh"><span class="fold">'+esc(sd.name)+'</span>'+eye+'</div>':'';
+    if(has){const loans=sumLoans(pl.loans),onAcc=r3(pl.accounts.reduce((x,a)=>x+a.alloc,0)),rest=r3(pl.salary-loans-onAcc),over=showNums&&rest<0;
+      box.innerHTML=fold('fsum',openSum,'ملخص الراتب',hide(fmt(Math.abs(rest))),eye)+'<div class="more"'+(openSum?'':' hidden')+'>'+line('p','الراتب',fmt(pl.salary),'')+(loans>0?line('p','القروض (مخصومة)','− '+fmt(loans),''):'')+line('p','على الحسابات','− '+fmt(onAcc),'')+line('p',over?'زايد عن الراتب':'باقي بدون توزيع',fmt(Math.abs(rest)),over?'rest neg':'rest')+'</div>'}}
   {const ca=coverAcc(m),on=S.overflow!==false,cc=ca&&coverCatOf(ca);$('#ovfpick').hidden=!on;
     if(document.activeElement!==$('#ovfacc'))$('#ovfacc').innerHTML=(ca?'':'<option value="" selected>اختار حساب</option>')+own.map(a=>'<option value="'+esc(a.id)+'"'+(ca&&a.id===ca.id?' selected':'')+'>'+esc(a.name)+'</option>').join('');
     $('#ovfcatl').hidden=!cc;
     if(cc&&document.activeElement!==$('#ovfcat'))$('#ovfcat').innerHTML=ca.cats.map(c=>'<option'+(c===cc?' selected':'')+'>'+esc(c)+'</option>').join('');
     $('#ovfhint').textContent=!on?'إذا تجاوزت رصيد أي حساب أو بند، يطلع لك تنبيه بس.':ca?'إذا تجاوزت رصيد أي حساب أو بند، الزيادة تنخصم من هني. الحين: «'+ca.name+'»'+(cc?' · بند «'+cc+'»':'')+'.':'اختار الحساب اللي تنخصم منه الزيادة.'}
-  {const box=$('#sidebox');box.hidden=!sd;
-    if(sd){const inc=S.side&&S.cur>=S.side.start?sd.income:0,sp=grossOf(sd.id),nt=netTr(sd.id),rest=r3(effA(m,sd)-sp),row=(n,v,c)=>'<span class="p'+(c?' '+c:'')+'"><span>'+n+'</span><b>'+esc(hide(v))+'</b></span>';
-      box.innerHTML='<b>'+esc(sd.name)+'</b>'+row('مرحّل من قبل',fmt(r3(sd.alloc-inc)))+row('دخل هالشهر','+ '+fmt(inc))+(Math.abs(nt)>0.0005?row('تحويلات',(nt>0?'+ ':'− ')+fmt(Math.abs(nt))):'')+row('صرفت','− '+fmt(sp))+row('الباقي',fmt(rest),showNums&&rest<-EPS?'rest neg':'rest')}}
 
+  const sideCard=()=>{const al=effA(m,sd),sp=grossOf(sd.id),r=r3(al-sp),p=showNums?(al>EPS?Math.max(0,Math.min(100,sp/al*100)):(sp>EPS?100:0)):0;
+    return '<button type="button" class="acc side" data-id="'+esc(sd.id)+'" aria-pressed="'+(filter===sd.id)+'"><span class="n">'+esc(sd.name)+' <small>· دخل لحاله</small></span><span class="r'+(showNums&&r<-EPS?' over':'')+'">'+esc(hide(fmt(r)))+' <small>'+esc(S.currency)+'</small></span><span class="m"><i class="'+(p>=90?'hot':'')+'" style="width:'+p+'%"></i></span><span class="s">صرفت <b>'+esc(hide(fmt(sp)))+'</b><br>من '+esc(hide(fmt(al)))+'</span></button>'};
   $('#accs').innerHTML=own.map(a=>{
     const al=effA(m,a),sp=grossOf(a.id),r=al-sp,p=al>EPS?Math.max(0,Math.min(100,sp/al*100)):(sp>EPS?100:0),nt=netTr(a.id),cv=coveredFor(a.id),co=coverOut(a.id);
     const cvNames=[...new Set(m.tx.filter(t=>t.from===a.id).map(t=>(acc.find(x=>x.id===t.acc)||{name:'—'}).name))].join('، ');
@@ -454,7 +458,7 @@ function render(){
     if(r<-0.0005&&r+cv<-0.0005)note+='<span class="cov">تجاوزت الحد بـ '+esc(fmt(-(r+cv)))+'</span>';
     if(co>0.0005)note+='<span class="s">منها '+esc(fmt(co))+' تغطية عجز حسابات ثانية</span>';
     return '<button type="button" class="acc" data-id="'+esc(a.id)+'" aria-pressed="'+(filter===a.id)+'"><span class="n">'+esc(a.name)+'</span><span class="r'+(r<-EPS?' over':'')+'">'+esc(fmt(r))+' <small>'+esc(S.currency)+'</small></span><span class="m"><i class="'+(p>=90?'hot':'')+'" style="width:'+p+'%"></i></span><span class="s">صرفت <b>'+esc(fmt(sp))+'</b><br>من '+esc(fmt(al))+'</span>'+(Math.abs(nt)>0.0005?'<span class="s trn">'+(nt>0?'+':'−')+esc(fmt(Math.abs(nt)))+' تحويل</span>':'')+note+'</button>';
-  }).join('')||'<div class="sample" style="grid-column:1/-1"><span>ما عندك حسابات للحين. أضف حساباتك وأرصدتها، وميزانية الشهر تنحسب من مجموعها.</span><button class="chip" type="button" id="firstacc">+ أضف حساباتك</button></div>';
+  }).join('')+(sd?sideCard():'')||'<div class="sample" style="grid-column:1/-1"><span>ما عندك حسابات للحين. أضف حساباتك وأرصدتها، وميزانية الشهر تنحسب من مجموعها.</span><button class="chip" type="button" id="firstacc">+ أضف حساباتك</button></div>';
   {const fb=$('#firstacc');if(fb)fb.onclick=openPlan;}
 
   const pick=$('#pick'),sel=formAcc;
@@ -682,13 +686,13 @@ $('#list').addEventListener('touchend',()=>{if(!sw)return;
 
 // ترتيب الحسابات: اضغط مطوّل على الحساب واسحبه لمكانه الجديد
 const accs=$('#accs');let dg=null;
-accs.addEventListener('touchstart',e=>{const el=e.target.closest('.acc');if(e.touches.length>1||!el||!accs.querySelector('.acc+.acc'))return;
+accs.addEventListener('touchstart',e=>{const el=e.target.closest('.acc:not(.side)');if(e.touches.length>1||!el||!accs.querySelector('.acc+.acc'))return;
   const t=e.touches[0];dg={el,x:t.clientX,y:t.clientY,cx:t.clientX,cy:t.clientY,tm:setTimeout(lift,450)}},{passive:true});
 function lift(){const r=dg.el.getBoundingClientRect(),c=dg.el.cloneNode(true);
   c.classList.add('lift');c.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
   document.body.appendChild(c);dg.el.classList.add('slot');Object.assign(dg,{c,r,on:1});autoScroll()}
 function hit(){const R=accs.getBoundingClientRect(),x=dg.cx-R.left,y=dg.cy-R.top,s=dg.el,cs=[...accs.children];
-  const o=cs.find(c=>c!==s&&x>=c.offsetLeft&&x<c.offsetLeft+c.offsetWidth&&y>=c.offsetTop&&y<c.offsetTop+c.offsetHeight);if(!o)return;
+  const o=cs.find(c=>c!==s&&!c.classList.contains('side')&&x>=c.offsetLeft&&x<c.offsetLeft+c.offsetWidth&&y>=c.offsetTop&&y<c.offsetTop+c.offsetHeight);if(!o)return;
   const b=cs.map(c=>c.getBoundingClientRect());accs.insertBefore(s,cs.indexOf(o)>cs.indexOf(s)?o.nextSibling:o);
   cs.forEach((c,i)=>{const dx=b[i].left-R.left-c.offsetLeft,dy=b[i].top-R.top-c.offsetTop;if(c===s||!dx&&!dy)return;
     c.style.transition='none';c.style.transform='translate('+dx+'px,'+dy+'px)';c.offsetWidth;c.style.transition='transform .2s';c.style.transform=''})}
@@ -698,7 +702,7 @@ accs.addEventListener('touchmove',e=>{if(!dg)return;const t=e.touches[0];
   e.preventDefault();dg.cx=t.clientX;dg.cy=t.clientY;dg.c.style.left=dg.r.left+dg.cx-dg.x+'px';dg.c.style.top=dg.r.top+dg.cy-dg.y+'px';hit()},{passive:false});
 const drop=e=>{if(!dg)return;clearTimeout(dg.tm);
   if(dg.on){if(e.cancelable)e.preventDefault();swipedAt=Date.now();dg.c.remove();
-    const m=M(),old=m.accounts.slice(),oldPlan=S.plan&&S.plan.accounts.slice(),ids=[...accs.children].map(c=>c.dataset.id);
+    const m=M(),old=m.accounts.slice(),oldPlan=S.plan&&S.plan.accounts.slice(),ids=[...accs.children].filter(c=>!c.classList.contains('side')).map(c=>c.dataset.id);
     if(e.type==='touchend'&&ids.some((id,i)=>id!==old[i].id)){m.accounts=[...ids.map(id=>old.find(a=>a.id===id)),...old.filter(a=>a.side)];
       if(oldPlan&&S.cur>=todayKey()){const at=a=>(ids.indexOf(a.id)+1)||99;S.plan.accounts.sort((a,b)=>at(a)-at(b))}
       save();toast('انحفظ ترتيب الحسابات',()=>{m.accounts=old;if(oldPlan)S.plan.accounts=oldPlan;save()})}
@@ -718,7 +722,7 @@ document.addEventListener('click',e=>{
   if(el.dataset.grp!==undefined){const c=el.dataset.grp;openCats.has(c)?openCats.delete(c):openCats.add(c);render();return}
   if(el.dataset.tab!==undefined){filter=el.dataset.tab||null;render();return}
   if(el.dataset.edit){openEdit(el.dataset.edit);return}
-  if(el.id==='sidebox'){const a=M().accounts.find(x=>x.side);if(a){filter=a.id;render();setPage('log')}return}
+  if(el.id==='fsum'){openSum=!openSum;render();return}
   if(el.id==='eye'){showNums=!showNums;render();return}
   if(el.id==='opentr'){openTr();return}
   if(el.dataset.page){setPage(el.dataset.page);return}
