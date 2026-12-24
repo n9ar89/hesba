@@ -247,7 +247,7 @@ h1,h2,b,strong{font-weight:800}
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.31</span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.32</span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -438,10 +438,10 @@ function render(){
   {const box=$('#salsum'),cur=S.plan&&S.cur>=todayKey(),due=(cur&&S.plan.loans||[]).map(l=>({c:l.name,amt:l.amt,done:true,left:0,loan:true}));
     for(const a of acc)for(const c of a.pins||[]){if(!(a.cats||[]).includes(c))continue;
       const amt=a.catAmt&&a.catAmt[c]||0,paid=m.tx.reduce((x,t)=>x+(t.acc===a.id&&!t.from&&txCat(t,a)===c?gross(t):0),0);
-      due.push({c,amt,done:amt>0?paid>=amt-EPS:paid>EPS,left:r3(Math.max(0,amt-paid))})}
+      due.push({c,amt,paid,done:amt>0?paid>=amt-EPS:paid>EPS,left:r3(Math.max(0,amt-paid))})}
     due.sort((a,b)=>a.done-b.done);
     const total=r3(due.reduce((x,d)=>x+d.amt,0)),left=r3(due.reduce((x,d)=>x+(d.done?0:d.left),0)),all=due.length>0&&due.every(d=>d.done);
-    const val=d=>d.loan?esc(fmt(d.amt))+' <span class="ok-t">✓</span>':d.done?'<span class="ok-t">✓ تم الدفع</span>':d.left>0?esc(fmt(d.left)):'ما اندفع';
+    const val=d=>d.done?esc(fmt(d.amt||d.paid))+' <span class="ok-t">✓</span>':d.left>0?esc(fmt(d.left)):'ما اندفع';
     box.hidden=!due.length&&!cur;
     box.innerHTML=fold('fsum',openSum,'الالتزامات',!due.length?'':all?'✓ الكل مدفوع':'باقي '+fmt(left))+'<div class="more"'+(openSum?'':' hidden')+'>'+
       (due.length?due.map(d=>'<p><span>'+esc(d.c)+'</span><b>'+val(d)+'</b></p>').join('')+'<p class="rest"><span>إجمالي الالتزامات</span><b>'+esc(fmt(total))+'</b></p><p class="rest"><span>باقي ما اندفع</span><b>'+esc(fmt(left))+'</b></p>'
