@@ -164,6 +164,11 @@ h1,h2,b,strong{font-weight:800}
 .fab{width:52px;height:52px;font-size:30px;inset-inline-end:16px;bottom:calc(9px + env(safe-area-inset-bottom));box-shadow:none}
 #addsheet .go{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 0 0 8px var(--bg),0 24px 0 8px var(--bg)}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%}
+#pick .chips,.tabs{flex-wrap:wrap;overflow:visible}
+.catsed summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--mist);font-size:15px;list-style:none}
+.catsed summary::-webkit-details-marker{display:none}
+.catsed summary::after{content:"▾";font-size:18px}
+.catsed[open] summary::after{content:"▴"}
 </style></head><body><template id="tpl">
 <header class="top band">
   <div class="brand"><h1>حسبة</h1><span id="status" class="status" aria-live="polite"></span></div>
@@ -232,7 +237,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.19</span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.20</span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
