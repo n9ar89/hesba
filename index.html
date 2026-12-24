@@ -174,7 +174,7 @@ h1,h2,b,strong{font-weight:800}
 .acc.side .n small{color:var(--g2)}
 .salsum .more{padding-bottom:8px}
 .ok-t{color:var(--g2)}
-.eye{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 12px;font-size:14px}
+
 </style></head><body><template id="tpl">
 <header class="top band">
   <div class="brand"><h1>حسبة</h1><span id="status" class="status" aria-live="polite"></span></div>
@@ -247,7 +247,7 @@ h1,h2,b,strong{font-weight:800}
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.30</span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.31</span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -261,6 +261,7 @@ h1,h2,b,strong{font-weight:800}
   <h2>الخطة الشهرية</h2>
   <p class="hint">تتكرر كل شهر. عدّلها متى ما تبي، والشهور اللي طافت ما تتغير.</p>
   <label>الراتب<input id="psal" inputmode="decimal" autocomplete="off" placeholder="اكتب راتبك"></label>
+  <div class="pc" id="ploans"></div>
   <div id="pacc"></div>
   <div class="btns"><button type="button" id="addacc">+ أضف حساب</button></div>
   <div id="pside"></div>
@@ -331,7 +332,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let S=window.__INIT||{currency:'د.ك',months:{}};
 $('#app').innerHTML=$('#tpl').innerHTML;
 
-let filter=null,undo=null,wipeArm=false,pinEdit=false,showNums=false,openSum=false;
+let filter=null,undo=null,wipeArm=false,pinEdit=false,openSum=false;
 const now=new Date(),pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=iso(now);
@@ -433,17 +434,17 @@ function render(){
   }
   $('#figs').innerHTML=figs.map(f=>'<div><span>'+f[0]+'</span><b>'+esc(fmt(f[1]))+'</b></div>').join('');
   $('#amtcur').textContent=S.currency;
-  const hide=v=>showNums?v:'••••';
-  const eye='<button type="button" class="eye" id="eye" aria-pressed="'+showNums+'">👁 '+(showNums?'إخفاء':'إظهار')+'</button>';
-  const fold=(id,open,title,val,extra)=>'<div class="sh"><button type="button" class="fold" id="'+id+'" aria-expanded="'+open+'"><span>'+title+' '+(open?'▴':'▾')+'</span>'+(open?'':'<b>'+esc(val)+'</b>')+'</button>'+extra+'</div>';
-  {const box=$('#salsum'),due=[];
+  const fold=(id,open,title,val)=>'<div class="sh"><button type="button" class="fold" id="'+id+'" aria-expanded="'+open+'"><span>'+title+' '+(open?'▴':'▾')+'</span>'+(open?'':'<b>'+esc(val)+'</b>')+'</button></div>';
+  {const box=$('#salsum'),cur=S.plan&&S.cur>=todayKey(),due=(cur&&S.plan.loans||[]).map(l=>({c:l.name,amt:l.amt,done:true,left:0,loan:true}));
     for(const a of acc)for(const c of a.pins||[]){if(!(a.cats||[]).includes(c))continue;
       const amt=a.catAmt&&a.catAmt[c]||0,paid=m.tx.reduce((x,t)=>x+(t.acc===a.id&&!t.from&&txCat(t,a)===c?gross(t):0),0);
-      due.push({c,done:amt>0?paid>=amt-EPS:paid>EPS,left:r3(Math.max(0,amt-paid))})}
-    const left=r3(due.reduce((x,d)=>x+(d.done?0:d.left),0)),all=due.length>0&&due.every(d=>d.done);
-    box.hidden=!due.length&&!sd&&!(S.plan&&S.cur>=todayKey());
-    box.innerHTML=fold('fsum',openSum,'الالتزامات',!due.length?'':all?'✓ الكل مدفوع':'باقي '+hide(fmt(left)),eye)+'<div class="more"'+(openSum?'':' hidden')+'>'+
-      (due.length?due.map(d=>'<p><span>'+esc(d.c)+'</span><b'+(d.done?' class="ok-t"':'')+'>'+(d.done?'✓ تم الدفع':d.left>0?esc(hide(fmt(d.left))):'ما اندفع')+'</b></p>').join('')+'<p class="rest"><span>باقي ما اندفع</span><b>'+esc(hide(fmt(left)))+'</b></p>'
+      due.push({c,amt,done:amt>0?paid>=amt-EPS:paid>EPS,left:r3(Math.max(0,amt-paid))})}
+    due.sort((a,b)=>a.done-b.done);
+    const total=r3(due.reduce((x,d)=>x+d.amt,0)),left=r3(due.reduce((x,d)=>x+(d.done?0:d.left),0)),all=due.length>0&&due.every(d=>d.done);
+    const val=d=>d.loan?esc(fmt(d.amt))+' <span class="ok-t">✓</span>':d.done?'<span class="ok-t">✓ تم الدفع</span>':d.left>0?esc(fmt(d.left)):'ما اندفع';
+    box.hidden=!due.length&&!cur;
+    box.innerHTML=fold('fsum',openSum,'الالتزامات',!due.length?'':all?'✓ الكل مدفوع':'باقي '+fmt(left))+'<div class="more"'+(openSum?'':' hidden')+'>'+
+      (due.length?due.map(d=>'<p><span>'+esc(d.c)+'</span><b>'+val(d)+'</b></p>').join('')+'<p class="rest"><span>إجمالي الالتزامات</span><b>'+esc(fmt(total))+'</b></p><p class="rest"><span>باقي ما اندفع</span><b>'+esc(fmt(left))+'</b></p>'
       :'<p class="hint">من «عدّل الحسابات» افتح البنود واضغط 📌 على التزاماتك.</p>')+'</div>'}
   {const ca=coverAcc(m),on=S.overflow!==false,cc=ca&&coverCatOf(ca);$('#ovfpick').hidden=!on;
     if(document.activeElement!==$('#ovfacc'))$('#ovfacc').innerHTML=(ca?'':'<option value="" selected>اختار حساب</option>')+own.map(a=>'<option value="'+esc(a.id)+'"'+(ca&&a.id===ca.id?' selected':'')+'>'+esc(a.name)+'</option>').join('');
@@ -451,8 +452,8 @@ function render(){
     if(cc&&document.activeElement!==$('#ovfcat'))$('#ovfcat').innerHTML=ca.cats.map(c=>'<option'+(c===cc?' selected':'')+'>'+esc(c)+'</option>').join('');
     $('#ovfhint').textContent=!on?'إذا تجاوزت رصيد أي حساب أو بند، يطلع لك تنبيه بس.':ca?'إذا تجاوزت رصيد أي حساب أو بند، الزيادة تنخصم من هني. الحين: «'+ca.name+'»'+(cc?' · بند «'+cc+'»':'')+'.':'اختار الحساب اللي تنخصم منه الزيادة.'}
 
-  const sideCard=()=>{const al=effA(m,sd),sp=grossOf(sd.id),r=r3(al-sp),p=showNums?(al>EPS?Math.max(0,Math.min(100,sp/al*100)):(sp>EPS?100:0)):0;
-    return '<button type="button" class="acc side" data-id="'+esc(sd.id)+'" aria-pressed="'+(filter===sd.id)+'"><span class="n">'+esc(sd.name)+' <small>· دخل لحاله</small></span><span class="r'+(showNums&&r<-EPS?' over':'')+'">'+esc(hide(fmt(r)))+' <small>'+esc(S.currency)+'</small></span><span class="m"><i class="'+(p>=90?'hot':'')+'" style="width:'+p+'%"></i></span><span class="s">صرفت <b>'+esc(hide(fmt(sp)))+'</b><br>من '+esc(hide(fmt(al)))+'</span></button>'};
+  const sideCard=()=>{const al=effA(m,sd),sp=grossOf(sd.id),r=r3(al-sp),p=al>EPS?Math.max(0,Math.min(100,sp/al*100)):(sp>EPS?100:0);
+    return '<button type="button" class="acc side" data-id="'+esc(sd.id)+'" aria-pressed="'+(filter===sd.id)+'"><span class="n">'+esc(sd.name)+' <small>· دخل لحاله</small></span><span class="r'+(r<-EPS?' over':'')+'">'+esc(fmt(r))+' <small>'+esc(S.currency)+'</small></span><span class="m"><i class="'+(p>=90?'hot':'')+'" style="width:'+p+'%"></i></span><span class="s">صرفت <b>'+esc(fmt(sp))+'</b><br>من '+esc(fmt(al))+'</span></button>'};
   $('#accs').innerHTML=own.map(a=>{
     const al=effA(m,a),sp=grossOf(a.id),r=al-sp,p=al>EPS?Math.max(0,Math.min(100,sp/al*100)):(sp>EPS?100:0),nt=netTr(a.id),cv=coveredFor(a.id),co=coverOut(a.id);
     const cvNames=[...new Set(m.tx.filter(t=>t.from===a.id).map(t=>(acc.find(x=>x.id===t.acc)||{name:'—'}).name))].join('، ');
@@ -726,7 +727,6 @@ document.addEventListener('click',e=>{
   if(el.dataset.tab!==undefined){filter=el.dataset.tab||null;render();return}
   if(el.dataset.edit){openEdit(el.dataset.edit);return}
   if(el.id==='fsum'){openSum=!openSum;render();return}
-  if(el.id==='eye'){showNums=!showNums;render();return}
   if(el.id==='opentr'){openTr();return}
   if(el.dataset.page){setPage(el.dataset.page);return}
   if(el.id==='fab'){openAdd();return}
@@ -782,6 +782,7 @@ $('#cur').addEventListener('change',e=>{S.currency=e.target.value;save()});
 /* الخطة الشهرية: الراتب والحسابات والبنود، تنطبق على الشهر الحالي والجاي */
 let P=null;const openP=new Set();
 const plain=n=>n>0?fmt(n).replace(/,/g,''):'';
+const sumLoans=l=>r3((l||[]).reduce((x,c)=>x+c.amt,0));
 const toItems=a=>(a.cats||[]).map(c=>({orig:c,name:c,amt:a.catAmt&&a.catAmt[c]||0,pin:(a.pins||[]).includes(c)}));
 function openPlan(){
   let src=S.plan&&S.plan.accounts;
@@ -791,7 +792,7 @@ function openPlan(){
       for(const m of months){const o=m.accounts.find(x=>x.cats&&(x.id===a.id||x.name===a.name));if(o)return{...a,cats:o.cats,catAmt:o.catAmt}}
       return a});
   }
-  P={salary:S.plan&&S.plan.salary||0,accounts:src.map(a=>({id:a.id,name:a.name,alloc:a.alloc,items:toItems(a)})),
+  P={salary:S.plan&&S.plan.salary||0,loans:(S.plan&&S.plan.loans||[]).map(l=>({...l})),accounts:src.map(a=>({id:a.id,name:a.name,alloc:a.alloc,items:toItems(a)})),
     side:S.side?{id:S.side.id,name:S.side.name,income:S.side.income,open:S.side.open||0,items:toItems(S.side)}:null};
   openP.clear();$('#psal').value=plain(P.salary);$('#perr').textContent='';renderPlan();$('#plan').hidden=false;$('#plan .sheetbox').scrollTop=0;
 }
@@ -805,6 +806,7 @@ function renderSide(){
 }
 function renderPlan(){
   renderSide();
+  $('#ploans').innerHTML='<p class="hint"><b>القروض</b> · تنخصم من الراتب كل شهر بروحها</p>'+P.loans.map((l,i)=>'<div class="crow" data-l="'+i+'"><input data-k="lname" maxlength="30" value="'+esc(l.name)+'" placeholder="اسم القرض" aria-label="اسم القرض"><input data-k="lamt" inputmode="decimal" value="'+plain(l.amt)+'" placeholder="المبلغ" aria-label="مبلغ القرض"><button type="button" data-ldel="1" aria-label="احذف القرض">×</button></div>').join('')+'<div class="btns"><button type="button" data-ladd="1">+ قرض</button></div>';
   $('#pacc').innerHTML=P.accounts.map((a,i)=>{const op=openP.has(a.id);
     return '<div class="pc" data-i="'+i+'"><div class="crow"><input data-k="name" maxlength="40" value="'+esc(a.name)+'" placeholder="اسم الحساب" aria-label="اسم الحساب"><input data-k="alloc" inputmode="decimal" value="'+plain(a.alloc)+'" placeholder="المبلغ" aria-label="مبلغ الحساب"><button type="button" data-pdel="1" aria-label="احذف الحساب">×</button></div>'+
       '<button type="button" class="pt" data-open="1" aria-expanded="'+op+'">البنود ('+a.items.length+') '+(op?'▴':'▾')+'</button>'+
@@ -814,11 +816,12 @@ function renderPlan(){
 function planTotals(){
   for(const box of document.querySelectorAll('#pacc .pc')){const a=P.accounts[box.dataset.i],h=box.querySelector('[data-sum]');
     if(h)h.textContent=a.items.length?'مجموع البنود '+money(a.items.reduce((x,c)=>x+c.amt,0))+' من '+money(a.alloc):''}
-  const rest=r3(P.salary-P.accounts.reduce((x,a)=>x+a.alloc,0));
+  const rest=r3(P.salary-sumLoans(P.loans)-P.accounts.reduce((x,a)=>x+a.alloc,0));
   $('#pleft').innerHTML=P.salary>0?'<span>'+(rest<0?'زايد عن الراتب':'باقي من الراتب')+'</span><b class="'+(rest<0?'neg':'')+'">'+esc(money(Math.abs(rest)))+'</b>':'';
 }
 $('#plan').addEventListener('input',e=>{const t=e.target,k=t.dataset.k,v=t.value===''&&t.dataset.old!==undefined?t.dataset.old:t.value,n=r3(num(v)||0);
   if(t.id==='psal')P.salary=n;
+  else if(k==='lname'||k==='lamt'){const l=P.loans[t.closest('[data-l]').dataset.l];if(k==='lname')l.name=v;else l.amt=n}
   else if(k&&k[0]==='s'){const a=P.side,c=a.items[(t.closest('[data-j]')||{dataset:{}}).dataset.j];
     if(k==='sname')a.name=v;else if(k==='sinc')a.income=n;else if(k==='sopen')a.open=n;else if(k==='scname')c.name=v;else c.amt=n}
   else if(k){const a=P.accounts[t.closest('.pc').dataset.i],c=a.items[(t.closest('[data-j]')||{dataset:{}}).dataset.j];
@@ -828,6 +831,8 @@ $('#plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.id==='pcancel'){$('#plan').hidden=true;return}
   if(b.id==='psave'){savePlan();return}
   if(b.id==='addacc'){P.accounts.push({id:uid('a'),name:'',alloc:0,items:[]});renderPlan();const f=$('#pacc .pc:last-child input');f.focus();return}
+  if(b.dataset.ladd){P.loans.push({name:'',amt:0});renderPlan();$('#ploans [data-l="'+(P.loans.length-1)+'"] input').focus();return}
+  if(b.dataset.ldel){P.loans.splice(+b.closest('[data-l]').dataset.l,1);renderPlan();return}
   if(b.closest('#pside')){const d=b.dataset;
     if(d.sadd){P.side={id:uid('s'),name:'',income:0,open:0,items:[]}}
     else if(d.sdel)P.side=null;
@@ -857,8 +862,10 @@ function savePlan(){
   const sa=P.side?accounts.pop():null,old=S.side;
   if(old&&(!sa||sa.id!==old.id)&&Object.keys(S.months).some(k=>k>=todayKey()&&(S.months[k].tx.some(t=>t.acc===old.id)||trs(S.months[k]).some(t=>t.from===old.id||t.to===old.id))))
     return err('«'+old.name+'» عليه مصاريف أو تحويلات، احذفها أول.');
+  const loans=P.loans.map(l=>({name:l.name.trim(),amt:l.amt})).filter(l=>l.name||l.amt>0);
+  if(loans.some(l=>!l.name||!(l.amt>0)))return err('اكتب اسم ومبلغ كل قرض.');
   const before=JSON.stringify(S);
-  S.plan={salary:P.salary,accounts};
+  S.plan={salary:P.salary,loans,accounts};
   if(sa){delete sa.alloc;S.side={...sa,income:P.side.income,open:P.side.open,start:old&&old.id===sa.id?old.start:todayKey()}}else delete S.side;
   const rc=renames[S.coverAcc];if(rc&&rc.has(S.coverCat))S.coverCat=rc.get(S.coverCat);
   ensure(todayKey());
@@ -906,7 +913,7 @@ $('#restorebtn').addEventListener('click',()=>$('#restorefile').click());
 $('#restorefile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   let o;try{o=JSON.parse((await f.text()).trim())}catch(_){o=null}
   if(!validState(o)){$('#bkok').textContent='الملف هذا مو نسخة احتياطية صحيحة.';return}
-  const p=o.plan;if(p&&!(typeof p.salary==='number'&&Array.isArray(p.accounts)&&p.accounts.every(a=>a&&a.id&&typeof a.name==='string'&&typeof a.alloc==='number')))delete o.plan;
+  const p=o.plan;if(p&&!(typeof p.salary==='number'&&Array.isArray(p.accounts)&&p.accounts.every(a=>a&&a.id&&typeof a.name==='string'&&typeof a.alloc==='number')&&(p.loans===undefined||Array.isArray(p.loans)&&p.loans.every(l=>l&&typeof l.name==='string'&&typeof l.amt==='number'))))delete o.plan;
   const x=o.side;if(x&&!(x.id&&typeof x.name==='string'&&typeof x.income==='number'&&typeof x.start==='string'&&/^\d{4}-\d{2}$/.test(x.start)))delete o.side;
   const old=S;o.pin=S.pin;if(!o.pin)delete o.pin;
   swapState(o);$('#bkok').textContent='رجعت البيانات ✓';
@@ -915,7 +922,7 @@ $('#restorefile').addEventListener('change',async e=>{const f=e.target.files&&e.
 window.__booted=true;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if(window.__loadWarn)toast(window.__loadWarn,null,true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&showNums){showNums=false;render()}if(!document.hidden&&iso(new Date())!==today)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==today)location.reload()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
