@@ -158,6 +158,12 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .ok{color:var(--g2);font-size:14px;margin:6px 14px 0}.ok:empty{display:none}
 
 h1,h2,b,strong{font-weight:800}
+/* 1.19: + داخل الشريط، زر الخصم ثابت، خانة التاريخ ما تطلع */
+.tabbar{padding-inline-end:84px}
+.fab[hidden]~.tabbar{padding-inline-end:8px}
+.fab{width:52px;height:52px;font-size:30px;inset-inline-end:16px;bottom:calc(9px + env(safe-area-inset-bottom));box-shadow:none}
+#addsheet .go{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 0 0 8px var(--bg),0 24px 0 8px var(--bg)}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%}
 </style></head><body><template id="tpl">
 <header class="top band">
   <div class="brand"><h1>حسبة</h1><span id="status" class="status" aria-live="polite"></span></div>
@@ -226,7 +232,7 @@ h1,h2,b,strong{font-weight:800}
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.18</span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.19</span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
