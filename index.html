@@ -245,7 +245,7 @@ h1,h2,b,strong{font-weight:800}
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.28</span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.29</span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -504,7 +504,7 @@ function render(){
   const tot={},td=new Date(),yd=new Date(td.getFullYear(),td.getMonth(),td.getDate()-1),g={};for(const t of rows)tot[t.date]=(tot[t.date]||0)+(filter?gross(t):t.amt);
   const day=s=>s===iso(td)?'اليوم':s===iso(yd)?'أمس':new Date(s+'T00:00').toLocaleDateString('ar-KW-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}).replace('،','');
   for(const x of mixed)(g[x.x.date]=g[x.x.date]||[]).push(x.h);
-  $('#list').innerHTML=mixed.length?Object.keys(g).map(s=>{const op=!!dayOpen[s],n=g[s].length;
+  $('#list').innerHTML=mixed.length?Object.keys(g).map(s=>{const op=dayOpen[s]??s===iso(td),n=g[s].length;
     return '<li class="g dg"><button type="button" class="gh" data-day="'+esc(s)+'" aria-expanded="'+op+'"><span><span class="n">'+day(s)+'</span><span class="c">'+(n===1?'عملية وحدة':n===2?'عمليتين':n+(n<=10?' عمليات':' عملية'))+'</span></span><span class="a">'+(tot[s]?esc(money(tot[s])):'')+'</span>'+CHEV+'</button></li>'+(op?g[s].join(''):'')}).join(''):'<li class="empty" style="display:block">ما فيه مصاريف مسجلة'+(fa?' في هذا الحساب':'')+' لهذا الشهر.</li>';
   }
   $('#swh').hidden=!!S.noSwipeHint||!$('#list li.sw');
