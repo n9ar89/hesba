@@ -55,7 +55,7 @@ fieldset span{display:block;padding:10px 14px;border:1px solid var(--line);borde
 fieldset input:checked+span{background:var(--g);border-color:var(--g);color:#fff}
 fieldset input:focus-visible+span{outline:3px solid var(--g2);outline-offset:2px}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%}
-#addsheet .go{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 8px var(--bg),0 24px 0 8px var(--bg)}
+.afoot{position:sticky;bottom:0;z-index:2;display:grid;gap:8px;background:var(--bg);padding-top:6px;box-shadow:0 24px 0 var(--bg)}
 .go{min-height:50px;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:800;font-size:17px}
 .err{color:var(--bad);margin:0;font-size:14px}.err:empty{display:none}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -245,7 +245,7 @@ h1,h2,b,strong{font-weight:800}
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.27</span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.28</span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -275,10 +275,9 @@ h1,h2,b,strong{font-weight:800}
         <label>الوصف<input id="note" autocomplete="off" placeholder="مثلاً: وصف المصروف"></label>
         <div class="cats" id="catpick" hidden></div>
         <label>التاريخ<input id="date" type="date"></label>
-        <button class="go" type="submit">اخصم من الحساب</button>
         <p class="err" id="ferr"></p>
+        <div class="afoot"><button class="go" type="submit">اخصم من الحساب</button><div class="btns"><button type="button" id="addcancel">إلغاء</button></div></div>
       </form>
-  <div class="btns"><button type="button" id="addcancel">إلغاء</button></div>
 </div></div>
 <div class="sheet" id="sheet" hidden><form class="sheetbox" id="ef" novalidate>
   <h2>تعديل العملية</h2>
