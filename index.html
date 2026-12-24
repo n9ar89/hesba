@@ -168,6 +168,8 @@ h1,h2,b,strong{font-weight:800}
 .salsum .rest{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;color:var(--g2);font-weight:800}.salsum .rest.neg{color:var(--bad)}
 button.salsum{display:block;width:calc(100% - 2*max(5vw,16px));border:1px solid var(--line);text-align:start;color:var(--ink)}
 .salsum span.p{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.salsum .sh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.eye{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 12px;font-size:14px}
 </style></head><body><template id="tpl">
 <header class="top band">
   <div class="brand"><h1>حسبة</h1><span id="status" class="status" aria-live="polite"></span></div>
@@ -241,7 +243,7 @@ button.salsum{display:block;width:calc(100% - 2*max(5vw,16px));border:1px solid 
       <button type="button" class="row dzr" id="wipe"><i class="bd" style="background:#e5484d"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg></i><span class="t">امسح مصاريف هذا الشهر</span></button>
     </div>
     <p class="foot">يمسح كل مصاريف الشهر الحالي. بعدها عندك ثانيتين تتراجع.</p>
-    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.25</span></div>
+    <div class="about"><img src="icons/apple-touch-icon.png" alt=""><b>حسبة</b><span>الإصدار 1.26</span></div>
 </main>
 </div>
 <button type="button" class="fab" id="fab" aria-label="سجّل مصروف">+</button>
@@ -327,7 +329,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let S=window.__INIT||{currency:'د.ك',months:{}};
 $('#app').innerHTML=$('#tpl').innerHTML;
 
-let filter=null,undo=null,wipeArm=false,pinEdit=false;
+let filter=null,undo=null,wipeArm=false,pinEdit=false,showNums=false;
 const now=new Date(),pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=iso(now);
@@ -429,17 +431,20 @@ function render(){
   }
   $('#figs').innerHTML=figs.map(f=>'<div><span>'+f[0]+'</span><b>'+esc(fmt(f[1]))+'</b></div>').join('');
   $('#amtcur').textContent=S.currency;
-  {const pl=S.plan,box=$('#salsum');box.hidden=!(pl&&pl.salary>0&&S.cur>=todayKey());
-    if(!box.hidden){const loans=sumLoans(pl.loans),onAcc=r3(pl.accounts.reduce((x,a)=>x+a.alloc,0)),rest=r3(pl.salary-loans-onAcc),row=(n,v,c)=>'<p'+(c?' class="'+c+'"':'')+'><span>'+n+'</span><b>'+esc(v)+'</b></p>';
-      box.innerHTML='<b>ملخص الراتب</b>'+row('الراتب',fmt(pl.salary))+(loans>0?row('القروض (مخصومة)','− '+fmt(loans)):'')+row('على الحسابات','− '+fmt(onAcc))+row(rest<0?'زايد عن الراتب':'باقي بدون توزيع',fmt(Math.abs(rest)),rest<0?'rest neg':'rest')}}
+  const hide=v=>showNums?v:'••••';
+  {const pl=S.plan,box=$('#salsum'),has=!!(pl&&pl.salary>0&&S.cur>=todayKey());box.hidden=!has&&!sd;
+    const head=t=>'<div class="sh"><b>'+t+'</b><button type="button" class="eye" id="eye" aria-pressed="'+showNums+'">👁 '+(showNums?'إخفاء':'إظهار')+'</button></div>';
+    if(!has)box.innerHTML=sd?head('الأرقام'):'';
+    else{const loans=sumLoans(pl.loans),onAcc=r3(pl.accounts.reduce((x,a)=>x+a.alloc,0)),rest=r3(pl.salary-loans-onAcc),row=(n,v,c)=>'<p'+(c?' class="'+c+'"':'')+'><span>'+n+'</span><b>'+esc(hide(v))+'</b></p>';
+      box.innerHTML=head('ملخص الراتب')+row('الراتب',fmt(pl.salary))+(loans>0?row('القروض (مخصومة)','− '+fmt(loans)):'')+row('على الحسابات','− '+fmt(onAcc))+row(showNums&&rest<0?'زايد عن الراتب':'باقي بدون توزيع',fmt(Math.abs(rest)),showNums&&rest<0?'rest neg':'rest')}}
   {const ca=coverAcc(m),on=S.overflow!==false,cc=ca&&coverCatOf(ca);$('#ovfpick').hidden=!on;
     if(document.activeElement!==$('#ovfacc'))$('#ovfacc').innerHTML=(ca?'':'<option value="" selected>اختار حساب</option>')+own.map(a=>'<option value="'+esc(a.id)+'"'+(ca&&a.id===ca.id?' selected':'')+'>'+esc(a.name)+'</option>').join('');
     $('#ovfcatl').hidden=!cc;
     if(cc&&document.activeElement!==$('#ovfcat'))$('#ovfcat').innerHTML=ca.cats.map(c=>'<option'+(c===cc?' selected':'')+'>'+esc(c)+'</option>').join('');
     $('#ovfhint').textContent=!on?'إذا تجاوزت رصيد أي حساب أو بند، يطلع لك تنبيه بس.':ca?'إذا تجاوزت رصيد أي حساب أو بند، الزيادة تنخصم من هني. الحين: «'+ca.name+'»'+(cc?' · بند «'+cc+'»':'')+'.':'اختار الحساب اللي تنخصم منه الزيادة.'}
   {const box=$('#sidebox');box.hidden=!sd;
-    if(sd){const inc=S.side&&S.cur>=S.side.start?sd.income:0,sp=grossOf(sd.id),nt=netTr(sd.id),rest=r3(effA(m,sd)-sp),row=(n,v,c)=>'<span class="p'+(c?' '+c:'')+'"><span>'+n+'</span><b>'+esc(v)+'</b></span>';
-      box.innerHTML='<b>'+esc(sd.name)+'</b>'+row('مرحّل من قبل',fmt(r3(sd.alloc-inc)))+row('دخل هالشهر','+ '+fmt(inc))+(Math.abs(nt)>0.0005?row('تحويلات',(nt>0?'+ ':'− ')+fmt(Math.abs(nt))):'')+row('صرفت','− '+fmt(sp))+row('الباقي',fmt(rest),rest<-EPS?'rest neg':'rest')}}
+    if(sd){const inc=S.side&&S.cur>=S.side.start?sd.income:0,sp=grossOf(sd.id),nt=netTr(sd.id),rest=r3(effA(m,sd)-sp),row=(n,v,c)=>'<span class="p'+(c?' '+c:'')+'"><span>'+n+'</span><b>'+esc(hide(v))+'</b></span>';
+      box.innerHTML='<b>'+esc(sd.name)+'</b>'+row('مرحّل من قبل',fmt(r3(sd.alloc-inc)))+row('دخل هالشهر','+ '+fmt(inc))+(Math.abs(nt)>0.0005?row('تحويلات',(nt>0?'+ ':'− ')+fmt(Math.abs(nt))):'')+row('صرفت','− '+fmt(sp))+row('الباقي',fmt(rest),showNums&&rest<-EPS?'rest neg':'rest')}}
 
   $('#accs').innerHTML=own.map(a=>{
     const al=effA(m,a),sp=grossOf(a.id),r=al-sp,p=al>EPS?Math.max(0,Math.min(100,sp/al*100)):(sp>EPS?100:0),nt=netTr(a.id),cv=coveredFor(a.id),co=coverOut(a.id);
@@ -714,6 +719,7 @@ document.addEventListener('click',e=>{
   if(el.dataset.tab!==undefined){filter=el.dataset.tab||null;render();return}
   if(el.dataset.edit){openEdit(el.dataset.edit);return}
   if(el.id==='sidebox'){const a=M().accounts.find(x=>x.side);if(a){filter=a.id;render();setPage('log')}return}
+  if(el.id==='eye'){showNums=!showNums;render();return}
   if(el.id==='opentr'){openTr();return}
   if(el.dataset.page){setPage(el.dataset.page);return}
   if(el.id==='fab'){openAdd();return}
@@ -907,7 +913,7 @@ $('#restorefile').addEventListener('change',async e=>{const f=e.target.files&&e.
 window.__booted=true;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if(window.__loadWarn)toast(window.__loadWarn,null,true);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==today)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&showNums){showNums=false;render()}if(!document.hidden&&iso(new Date())!==today)location.reload()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
